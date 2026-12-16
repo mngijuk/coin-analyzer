@@ -47,6 +47,7 @@ details.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;backgr
 <h1>코인 차트 패턴 분석기</h1>
 <div class="row"><input id="coin" type="text" placeholder="코인명 (BTC, 이더리움, SOL…)" autocapitalize="characters" autocomplete="off" enterkeyhint="go"><button id="go">분석</button></div>
 <div class="row chips" id="tfs"></div>
+<div class="row chips" id="mkts" style="display:none"><button data-m="perp">선물(무기한)</button><button data-m="spot">현물</button></div>
 <div class="row">
 <label><input type="checkbox" id="auto"> 봉 마감마다 자동</label>
 </div>
@@ -1055,31 +1056,35 @@ const HTF={"15m":["1h",50],"30m":["4h",25],"1h":["4h",50],"4h":["1D",33],"1d":["
 const KO={"비트코인":"BTC","비트":"BTC","이더리움":"ETH","이더":"ETH","솔라나":"SOL","솔":"SOL","리플":"XRP","도지":"DOGE","도지코인":"DOGE","에이다":"ADA","체인링크":"LINK","아발란체":"AVAX","라이트코인":"LTC","트론":"TRX","폴카닷":"DOT","비엔비":"BNB","수이":"SUI","페페":"PEPE","시바이누":"SHIB","니어":"NEAR","앱토스":"APT","아비트럼":"ARB","톤":"TON","스텔라":"XLM","월드코인":"WLD","크로노스":"CRO"};
 const SERVER="Crypto.com",TOOL="get_candlestick";
 const STANDALONE=true;
-if(STANDALONE)document.addEventListener("DOMContentLoaded",()=>{const r=document.getElementById("diagrow");if(!r)return;r.style.display="";const f=document.getElementById("foot");if(f)f.firstChild.textContent=f.firstChild.textContent.replace("시세: Crypto.com 거래소(최근 50봉).","시세: 바이낸스 현물 USDT 마켓(최근 300봉 + 실시간 스트림, 접속이 안 되면 OKX·Bybit로 자동 전환).");
+if(STANDALONE)document.addEventListener("DOMContentLoaded",()=>{const r=document.getElementById("diagrow");if(!r)return;r.style.display="";
+  const mk=document.getElementById("mkts");mk.style.display="";const paint=()=>{for(const b of mk.children)b.classList.toggle("on",b.dataset.m===MKT)};paint();
+  mk.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.m===MKT)return;MKT=b.dataset.m;try{localStorage.setItem("mkt",MKT)}catch{};paint();CACHE.clear();XOF.clear();for(const[k,s]of WSS){try{s.close()}catch{}WSS.delete(k)}document.getElementById("go").click()};const f=document.getElementById("foot");if(f)f.firstChild.textContent=f.firstChild.textContent.replace("시세: Crypto.com 거래소(최근 50봉).","시세: 바이낸스 USDT 마켓, 선물(무기한)·현물 선택 (최근 300봉 + 실시간 스트림, 접속이 안 되면 OKX·Bybit로 자동 전환). 선물과 현물은 서로 다른 시장이라 가격·고가·저가가 다를 수 있습니다.");
   document.getElementById("diag").onclick=async()=>{const o=document.getElementById("diagout");o.textContent="확인 중…";try{o.textContent=await xDiag()}catch(e){o.textContent="진단 실패: "+(e&&e.message||e)}}});
 // ---- standalone site: phone browser talks to exchanges directly (public market data, no keys) ----
-const XS=[{id:"bn",name:"바이낸스",rest:"https://api.binance.com",ws:"wss://stream.binance.com:9443/ws"},{id:"bnd",name:"바이낸스",rest:"https://data-api.binance.vision",ws:"wss://data-stream.binance.vision/ws"},{id:"okx",name:"OKX",rest:"https://www.okx.com"},{id:"bybit",name:"Bybit",rest:"https://api.bybit.com"}];
+const XS=[{id:"bn",name:"바이낸스",rest:"https://api.binance.com",ws:"wss://stream.binance.com:9443/ws",frest:"https://fapi.binance.com",fws:"wss://fstream.binance.com/ws"},{id:"bnd",name:"바이낸스",rest:"https://data-api.binance.vision",ws:"wss://data-stream.binance.vision/ws"},{id:"okx",name:"OKX",rest:"https://www.okx.com",frest:"https://www.okx.com"},{id:"bybit",name:"Bybit",rest:"https://api.bybit.com",frest:"https://api.bybit.com"}];
+let MKT="perp";try{const m=localStorage.getItem("mkt");if(m==="spot"||m==="perp")MKT=m}catch{}
+const MKTN=()=>MKT==="perp"?"선물(무기한)":"현물";
 const XDOWN=new Set(),XOF=new Map(),XLIM=301;
 const BTF={"15m":"15m","30m":"30m","1h":"1h","4h":"4h","1D":"1d","7D":"1w"},OTF={"15m":"15m","30m":"30m","1h":"1H","4h":"4H","1D":"1Dutc","7D":"1Wutc"},YTF={"15m":"15","30m":"30","1h":"60","4h":"240","1D":"D","7D":"W"};
 const SRCN=inst=>STANDALONE?((inst&&XOF.get(inst))||"거래소"):"Crypto.com";
 async function xGet(url,ms){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(url,{signal:c.signal,cache:"no-store"});let j=null;try{j=await r.json()}catch{}return{st:r.status,j}}finally{clearTimeout(tm)}}
-async function xOne(X,sym,tf,lim){const b=sym.split("_")[0],q=sym.split("_")[1];
-  if(X.id==="bn"||X.id==="bnd"){const r=await xGet(`${X.rest}/api/v3/klines?symbol=${b}${q}&interval=${BTF[tf]}&limit=${lim}`);if(r.st===451||r.st===403)throw Object.assign(new Error("접속 제한 "+r.st),{down:1});if(r.st!==200||!Array.isArray(r.j))throw new Error("없는 코인 ("+r.st+")");return r.j.map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}
-  if(X.id==="okx"){const r=await xGet(`${X.rest}/api/v5/market/candles?instId=${b}-${q}&bar=${OTF[tf]}&limit=${Math.min(lim,300)}`);if(r.st===451||r.st===403)throw Object.assign(new Error("접속 제한 "+r.st),{down:1});if(r.st!==200||!r.j||r.j.code!=="0"||!r.j.data||!r.j.data.length)throw new Error("없는 코인");return r.j.data.map(k=>[+k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}
-  const r=await xGet(`${X.rest}/v5/market/kline?category=spot&symbol=${b}${q}&interval=${YTF[tf]}&limit=${lim}`);if(r.st===451||r.st===403)throw Object.assign(new Error("접속 제한 "+r.st),{down:1});if(r.st!==200||!r.j||r.j.retCode!==0||!r.j.result||!r.j.result.list||!r.j.result.list.length)throw new Error("없는 코인");return r.j.result.list.map(k=>[+k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}
-async function xCandles(inst,tf,lim){if(!/_USDT$/.test(inst))throw new Error("USDT 마켓만 지원");const errs=[];const pref=XOF.get(inst);
-  const order=[...XS].filter(X=>!XDOWN.has(X.id)).sort((p,q)=>(q.name===pref)-(p.name===pref));
-  for(const X of order){try{const rows=await xOne(X,inst,tf,lim||XLIM);const m=new Map();for(const r of rows)m.set(r[0],r);const a=[...m.values()].sort((p,q)=>p[0]-q[0]);if(!a.length)throw new Error("빈 데이터");XOF.set(inst,X.name);
+async function xOne(X,sym,tf,lim,mk){const b=sym.split("_")[0],q=sym.split("_")[1],pf=(mk||MKT)==="perp";if(pf&&!X.frest)throw new Error("선물 미지원");
+  if(X.id==="bn"||X.id==="bnd"){const r=await xGet(pf?`${X.frest}/fapi/v1/klines?symbol=${b}${q}&interval=${BTF[tf]}&limit=${lim}`:`${X.rest}/api/v3/klines?symbol=${b}${q}&interval=${BTF[tf]}&limit=${lim}`);if(r.st===451||r.st===403)throw Object.assign(new Error("접속 제한 "+r.st),{down:1});if(r.st!==200||!Array.isArray(r.j))throw new Error("없는 코인 ("+r.st+")");return r.j.map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}
+  if(X.id==="okx"){const r=await xGet(`${X.rest}/api/v5/market/candles?instId=${b}-${q}${pf?"-SWAP":""}&bar=${OTF[tf]}&limit=${Math.min(lim,300)}`);if(r.st===451||r.st===403)throw Object.assign(new Error("접속 제한 "+r.st),{down:1});if(r.st!==200||!r.j||r.j.code!=="0"||!r.j.data||!r.j.data.length)throw new Error("없는 코인");return r.j.data.map(k=>[+k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}
+  const r=await xGet(`${X.rest}/v5/market/kline?category=${pf?"linear":"spot"}&symbol=${b}${q}&interval=${YTF[tf]}&limit=${lim}`);if(r.st===451||r.st===403)throw Object.assign(new Error("접속 제한 "+r.st),{down:1});if(r.st!==200||!r.j||r.j.retCode!==0||!r.j.result||!r.j.result.list||!r.j.result.list.length)throw new Error("없는 코인");return r.j.result.list.map(k=>[+k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}
+async function xCandles(inst,tf,lim){if(!/_USDT$/.test(inst))throw new Error("USDT 마켓만 지원");const errs=[];const pref=(XOF.get(inst)||"").split(" ")[0];
+  const order=[...XS].filter(X=>!XDOWN.has(X.id+MKT)&&(MKT!=="perp"||X.frest)).sort((p,q)=>(q.name===pref)-(p.name===pref));
+  for(const X of order){try{const rows=await xOne(X,inst,tf,lim||XLIM);const m=new Map();for(const r of rows)m.set(r[0],r);const a=[...m.values()].sort((p,q)=>p[0]-q[0]);if(!a.length)throw new Error("빈 데이터");XOF.set(inst,X.name+" "+MKTN());
       return{t:a.map(r=>r[0]),o:a.map(r=>r[1]),h:a.map(r=>r[2]),l:a.map(r=>r[3]),c:a.map(r=>r[4]),v:a.map(r=>r[5])}}
-    catch(e){if(e&&(e.down||e.name==="TypeError"))XDOWN.add(X.id);errs.push(X.id+": "+(e&&e.name==="AbortError"?"시간 초과":e&&e.message||e))}}
+    catch(e){if(e&&(e.down||e.name==="TypeError"))XDOWN.add(X.id+MKT);errs.push(X.id+": "+(e&&e.name==="AbortError"?"시간 초과":e&&e.message||e))}}
   throw Object.assign(new Error(errs.join(" / ")),{code:"x"})}
-async function xDiag(){const out=[];for(const X of XS){const t0=performance.now();try{await xOne(X,"BTC_USDT","1h",2);out.push(`✓ ${X.name} (${X.rest.replace("https://","")}) ${Math.round(performance.now()-t0)}ms`)}catch(e){out.push(`✗ ${X.name} (${X.rest.replace("https://","")}) ${e&&e.name==="TypeError"?"접속 불가(차단 또는 CORS)":e&&e.name==="AbortError"?"시간 초과":e&&e.message||e}`)}}
-  const ws=await new Promise(res=>{let done=false;try{const s=new WebSocket(XS[0].ws+"/btcusdt@kline_1m");const tm=setTimeout(()=>{if(!done){done=true;s.close();res("✗ 바이낸스 실시간 스트림: 시간 초과 (5초마다 새로고침으로 대신함)")}},6000);s.onmessage=()=>{if(!done){done=true;clearTimeout(tm);s.close();res("✓ 바이낸스 실시간 스트림(웹소켓)")}};s.onerror=()=>{if(!done){done=true;clearTimeout(tm);res("✗ 바이낸스 실시간 스트림: 연결 실패 (5초마다 새로고침으로 대신함)")}}}catch(e){res("✗ 웹소켓 사용 불가")}});
+async function xDiag(){const out=[];for(const mk of["perp","spot"])for(const X of XS){if(mk==="perp"&&!X.frest)continue;const host=(mk==="perp"?X.frest:X.rest).replace("https://",""),lb=`${X.name} ${mk==="perp"?"선물":"현물"} (${host})`,t0=performance.now();try{await xOne(X,"BTC_USDT","1h",2,mk);out.push(`✓ ${lb} ${Math.round(performance.now()-t0)}ms`)}catch(e){out.push(`✗ ${lb} ${e&&e.name==="TypeError"?"접속 불가(차단 또는 CORS)":e&&e.name==="AbortError"?"시간 초과":e&&e.message||e}`)}}
+  const ws=await new Promise(res=>{let done=false;try{const s=new WebSocket((MKT==="perp"?XS[0].fws:XS[0].ws)+"/btcusdt@kline_1m");const tm=setTimeout(()=>{if(!done){done=true;s.close();res("✗ 바이낸스 실시간 스트림: 시간 초과 (5초마다 새로고침으로 대신함)")}},6000);s.onmessage=()=>{if(!done){done=true;clearTimeout(tm);s.close();res(`✓ 바이낸스 ${MKTN()} 실시간 스트림(웹소켓)`)}};s.onerror=()=>{if(!done){done=true;clearTimeout(tm);res("✗ 바이낸스 실시간 스트림: 연결 실패 (5초마다 새로고침으로 대신함)")}}}catch(e){res("✗ 웹소켓 사용 불가")}});
   out.push(ws);XDOWN.clear();return out.join("\n")}
 const WSS=new Map();
-function wsSync(){if(!STANDALONE||typeof WebSocket==="undefined")return;const want=new Set(LIVE.items.filter(it=>XOF.get(it.x.inst)==="바이낸스").map(it=>it.x.inst+"|"+it.x.tf));
+function wsSync(){if(!STANDALONE||typeof WebSocket==="undefined")return;const want=new Set(LIVE.items.filter(it=>(XOF.get(it.x.inst)||"").startsWith("바이낸스")).map(it=>it.x.inst+"|"+it.x.tf));
   for(const[k,s]of WSS)if(!want.has(k)){try{s.close()}catch{}WSS.delete(k)}
-  for(const k of want){if(WSS.has(k))continue;const[inst,tf]=k.split("|");const X=XDOWN.has("bn")?XS[1]:XS[0];
+  for(const k of want){if(WSS.has(k))continue;const[inst,tf]=k.split("|");const X=MKT==="perp"?{ws:XS[0].fws}:XDOWN.has("bnspot")?XS[1]:XS[0];
     try{const s=new WebSocket(`${X.ws}/${inst.replace("_","").toLowerCase()}@kline_${BTF[CDC[tf]]}`);s.onmessage=e=>{let m;try{m=JSON.parse(e.data).k}catch{}if(!m)return;for(const it of LIVE.items)if(it.x.inst===inst&&it.x.tf===tf)applyLive(it,{t:m.t,o:+m.o,h:+m.h,l:+m.l,c:+m.c,v:+m.v})};
       s.onclose=s.onerror=()=>{if(WSS.get(k)===s)WSS.delete(k)};WSS.set(k,s)}catch(e){}}}
 const CHARTS=[];const LYDEF={zone:1,pat:1,lvl:1,fk:1,tl:1,ch:1,ema:1,vol:1,ma:1,scr:1};let LY=Object.assign({},LYDEF);try{const v=JSON.parse(localStorage.getItem("layers")||"null");if(v)LY=Object.assign({},LYDEF,v);if(!LY.v2){LY.tl=1;LY.ch=1;LY.v2=1}}catch{}
@@ -1166,7 +1171,7 @@ async function fetchAll(coin,tf){
     }
   }
   if(probes.length){probes.sort((p,q)=>p.dz.r-q.dz.r);return await one(probes[0].inst,false)}
-  throw new Error(`'${coin}' 데이터를 받지 못했습니다. ${STANDALONE?"바이낸스·OKX·Bybit 현물 USDT 마켓에 있는 코인인지":"Crypto.com에 상장된 코인인지"} 확인해 주세요.\n`+errs.join("\n"));
+  throw new Error(`'${coin}' 데이터를 받지 못했습니다. ${STANDALONE?"바이낸스·OKX·Bybit ${MKTN()} USDT 마켓에 있는 코인인지":"Crypto.com에 상장된 코인인지"} 확인해 주세요.\n`+errs.join("\n"));
 }
 function stat(s,label){if(!s)return"";const o=s.on?` · 검증 <b>${pct(s.ow)}</b> <span class="small">(n=${s.on.toLocaleString()}, ${fR(s.oR)})</span>`:"";
   return`<div style="margin-top:8px"><div class="small">${esc(label)}</div><b class="big">${pct(s.w)}</b> <span class="small">(n=${s.n.toLocaleString()}, 평균 ${fR(s.R)})</span>${o}<div class="bar"><i style="width:${s.w*100}%"></i></div></div>`}
