@@ -40,6 +40,7 @@ h3{margin:0 0 6px;font-size:18px}
 .lvs{display:grid;gap:6px;margin-top:6px}.lv{display:grid;grid-template-columns:5.5em 1fr;gap:0 8px;border-left:4px solid var(--line);padding:6px 10px;border-radius:6px;background:rgba(128,140,150,.07)}.lv .small{grid-column:2}.lv.now{border-color:var(--ink)}
 .cand{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--bg)}.ch b{font-size:16px}.cg{display:grid;grid-template-columns:3em 1fr;gap:2px 8px;margin:6px 0;font-size:15px}.cg span{color:var(--mute)}.cg i{font-style:normal;font-weight:400;color:var(--mute);font-size:13px}
 .evl{margin:2px 0 8px;padding-left:20px;font-size:14.5px}.lyr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.lyr button{min-height:36px;padding:0 10px;font-size:13.5px;font-weight:600;background:var(--card);color:var(--mute);border:1px solid var(--line);opacity:.55;display:inline-flex;align-items:center;gap:6px}.lyr button.on{opacity:1;color:var(--ink);border-color:var(--ink)}.lyr i{display:inline-block;width:14px;height:4px;border-radius:2px}.tip{white-space:pre-line;margin:6px 2px 0;min-height:2.6em;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.ce{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px}
+.scf{align-items:center}.scf span.small{margin:0 2px}.scf button[disabled]{opacity:1;cursor:default}
 details.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}details.fold>summary{padding:14px;font-weight:700;cursor:pointer;min-height:48px;list-style-position:inside}details.fold[open]>summary{border-bottom:1px solid var(--line)}details.fold .cand{margin:8px 10px}details.fold>.card{margin:10px;background:var(--bg)}
 </style>
 </head>
@@ -1087,7 +1088,8 @@ function wsSync(){if(!STANDALONE||typeof WebSocket==="undefined")return;const wa
   for(const k of want){if(WSS.has(k))continue;const[inst,tf]=k.split("|");const X=MKT==="perp"?{ws:XS[0].fws}:XDOWN.has("bnspot")?XS[1]:XS[0];
     try{const s=new WebSocket(`${X.ws}/${inst.replace("_","").toLowerCase()}@kline_${BTF[CDC[tf]]}`);s.onmessage=e=>{let m;try{m=JSON.parse(e.data).k}catch{}if(!m)return;for(const it of LIVE.items)if(it.x.inst===inst&&it.x.tf===tf)applyLive(it,{t:m.t,o:+m.o,h:+m.h,l:+m.l,c:+m.c,v:+m.v})};
       s.onclose=s.onerror=()=>{if(WSS.get(k)===s)WSS.delete(k)};WSS.set(k,s)}catch(e){}}}
-const CHARTS=[];const LYDEF={zone:1,pat:1,lvl:1,fk:1,tl:1,ch:1,ema:1,vol:1,ma:1,scr:1};let LY=Object.assign({},LYDEF);try{const v=JSON.parse(localStorage.getItem("layers")||"null");if(v)LY=Object.assign({},LYDEF,v);if(!LY.v2){LY.tl=1;LY.ch=1;LY.v2=1}}catch{}
+const CHARTS=[];let SCFG={mode:"all",htf:{}};try{const v=JSON.parse(localStorage.getItem("scrcfg")||"null");if(v&&typeof v==="object")SCFG={mode:v.mode==="live"?"live":"all",htf:v.htf&&typeof v.htf==="object"?v.htf:{}}}catch{}
+const LYDEF={zone:1,pat:1,lvl:1,fk:1,tl:1,ch:1,ema:1,vol:1,ma:1,scr:1};let LY=Object.assign({},LYDEF);try{const v=JSON.parse(localStorage.getItem("layers")||"null");if(v)LY=Object.assign({},LYDEF,v);if(!LY.v2){LY.tl=1;LY.ch=1;LY.v2=1}}catch{}
 const LYS=[["zone","구간","linear-gradient(90deg,rgba(217,45,58,.5),rgba(0,168,98,.5))","지지·저항 구간 (S/R)"],["pat","패턴","#d92d3a","차트 패턴 선 (빨강 1순위·주황 2순위)"],["lvl","진입·손절·목표","#2457d6","패턴 계획 가격 (파랑 진입·보라 손절·초록 목표)"],["fk","페이크·트랩","#eab308","쓸린 스윙 레벨 (노랑 점선·▲▼)"],["tl","추세선","#00a862","추세선 (초록 상승·빨강 하락·회색 돌파됨)"],["ch","채널","#2457d6","평행 채널 (파랑, 점선=중단선)"],["ema","평균선","#8a94a0","장기 평균선 (회색 점선)"],["vol","거래량","#5e6673","거래량 막대 (차트 아래 칸)"],["ma","이동평균","linear-gradient(90deg,#f0b90b,#e377c2,#a66cff)","MA7 노랑 · MA25 분홍 · MA99 보라"],["scr","화면 분석","linear-gradient(90deg,#0ecb81,#f6465d)","보이는 봉만 다시 분석한 OB·FVG·추세선 (실선 상자 OB, 점선 상자 FVG)"]];let VIEW=150;try{const v=+localStorage.getItem("view");if([60,150,300].includes(v))VIEW=v}catch{}
 const HIST=new Map();
 async function hist(b,tf){if(STANDALONE)return null;if(!HIST.has(b))HIST.set(b,fetch("data/"+b+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null));const j=await HIST.get(b);return j&&j[tf]||null}
@@ -1323,6 +1325,11 @@ function draw(D,x){
   const box=document.createElement("div");box.className="chartbox";
   box.innerHTML=`<div class="row chartbar"><button data-a="out" aria-label="축소">－</button><button data-a="in" aria-label="확대">＋</button><button data-a="left" aria-label="과거로">◀</button><button data-a="right" aria-label="최근으로">▶</button><button data-a="last">최신</button><span class="small cinfo"></span></div><div class="tools"><button data-t="cross">✛ 십자선</button><button data-t="hline">― 수평선</button><button data-t="tline">╱ 추세선</button><button data-t="measure">↕ 측정</button><button data-t="erase">⌫ 지우개</button><button data-t="full">⛶ 전체화면</button></div>`;
   const lyr=document.createElement("div");lyr.className="lyr";lyr.innerHTML=LYS.map(([k,nm,c])=>`<button data-l="${k}" class="${LY[k]?"on":""}"><i style="background:${c}"></i>${nm}</button>`).join("");box.appendChild(lyr);
+  const scf=document.createElement("div");scf.className="lyr scf";box.appendChild(scf);
+  const scfPaint=()=>{const hs=Object.keys(x.frames||{}).filter(k=>TFMS[k]>TFMS[x.tf]).sort((p,q)=>TFMS[p]-TFMS[q]);scf.style.display=LY.scr&&!x.bad?"":"none";
+    scf.innerHTML=`<span class="small">화면 분석 기준</span><button class="on" disabled>${x.tf} 이 차트</button>${hs.map(k=>`<button data-h="${k}" class="${SCFG.htf[k]?"on":""}">+ ${k}</button>`).join("")}<span class="small">표시</span><button data-m="all" class="${SCFG.mode!=="live"?"on":""}">지나간 것까지 모두</button><button data-m="live" class="${SCFG.mode==="live"?"on":""}">살아있는 것만</button>`};
+  scfPaint();
+  scf.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.h){const k=b.dataset.h;SCFG.htf[k]=SCFG.htf[k]?0:1}else if(b.dataset.m)SCFG.mode=b.dataset.m;try{localStorage.setItem("scrcfg",JSON.stringify(SCFG))}catch{};for(const c of CHARTS)c.layers()};
   const lgd=document.createElement("div");lgd.className="lgd";box.appendChild(lgd);const cv=document.createElement("canvas");box.appendChild(cv);const tip=document.createElement("div");tip.className="tip small";tip.textContent="선이나 구간을 누르면 무슨 뜻인지 여기 나옵니다. 봉을 누르면 시가·고가·저가·종가.";box.appendChild(tip);$("out").appendChild(box);
   lyr.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.l;LY[k]=LY[k]?0:1;try{localStorage.setItem("layers",JSON.stringify(LY))}catch{};for(const c of CHARTS)c.layers()};
   const info=box.querySelector(".cinfo"),tools=box.querySelector(".tools");
@@ -1335,22 +1342,34 @@ function draw(D,x){
   st.mode=null;st.cross=null;st.pend=null;st.meas=null;st.sel=null;
   // ---- on-screen analysis: OB / FVG / trendlines found only in the candles currently visible (closed bars) ----
   const SCR={key:""},TK=TFK(x.tf);
-  const scrRun=(lo,hi)=>{const h2=Math.min(hi,n-1),key=lo+"|"+h2+"|"+n;if(SCR.key===key)return SCR;SCR.key=key;SCR.sum="";SCR.ob=[];SCR.fv=[];SCR.tl=[];SCR.N=h2-lo+1;if(h2-lo<20)return SCR;
-    const sl=a=>a.slice(lo,h2+1),Dv={t:sl(D.t),o:sl(D.o),h:sl(D.h),l:sl(D.l),c:sl(D.c),v:sl(D.v)},m=Dv.c.length,P=Dv.c[m-1];
-    try{for(const ob of findOBs(Dv,null)){const s=ob.sgn;let dead=false,touched=false;for(let q=ob.d+1;q<m;q++){if(s===1?Dv.c[q]<ob.stop:Dv.c[q]>ob.stop){dead=true;break}if(s===1?Dv.l[q]<=ob.top:Dv.h[q]>=ob.bot)touched=true}
-      if(!dead&&(s===1?ob.top<=P*1.0001||ob.bot<P:ob.bot>=P*0.9999||ob.top>P))SCR.ob.push(Object.assign({},ob,{a:ob.j0+lo,touched}))}}catch(e){}
-    try{for(const f of findFVGs(Dv,null).fv){if(f.ratio<2)continue;const s=f.sgn;let filled=false,part=false;for(let q=f.i+1;q<m;q++){if(s===1?Dv.l[q]<=f.bot:Dv.h[q]>=f.top){filled=true;break}if(s===1?Dv.l[q]<=f.top:Dv.h[q]>=f.bot)part=true}
-      if(!filled)SCR.fv.push(Object.assign({},f,{a:f.i-2+lo,part}))}}catch(e){}
-    const near=(arr,s)=>arr.filter(z=>z.sgn===s).sort((p,q)=>s===1?q.top-p.top:p.bot-q.bot).slice(0,2);
-    SCR.ob=[...near(SCR.ob,1),...near(SCR.ob,-1)];SCR.fv=[...near(SCR.fv,1),...near(SCR.fv,-1)];
-    try{for(const sg of[1,-1]){const E=tlEvents(Dv,sg);for(const L of E.live.sort((p,q)=>q.line.ib-p.line.ib).slice(0,2)){const ln=L.line;SCR.tl.push({sgn:sg,ia:ln.ia+lo,f:q=>E.back(ln.va+ln.slope*(q-lo-ln.ia)),touches:L.touches})}}}catch(e){}
-    {const all=[...SCR.ob.map(z=>[z,"OB"]),...SCR.fv.map(z=>[z,"FVG"])],P0=x.price||P,pc=v=>((v/P0-1)*100).toFixed(2)+"%",
-      dn=all.filter(([z])=>z.sgn===1&&z.bot<P0).sort((p,q)=>q[0].top-p[0].top)[0],upz=all.filter(([z])=>z.sgn===-1&&z.top>P0).sort((p,q)=>p[0].bot-q[0].bot)[0];
-      const f1=(e,s)=>{if(!e)return s===1?"아래 지지 없음":"위 저항 없음";const[z,k]=e,zz=zoneOf(z.bot,z.top);return `${s===1?"아래 지지":"위 저항"} ${k} ${fp(z.bot)}~${fp(z.top)} (${z.bot<=P0&&z.top>=P0?"현재가 걸침":s===1?pc(z.top):"+"+pc(z.bot)}${zz?" · "+zz.grade+" 구간 겹침":""})`};
-      SCR.sum=`화면 분석(보이는 ${SCR.N}봉) · <span class="u">${f1(dn,1)}</span> · <span class="d">${f1(upz,-1)}</span>`}
+  const kst=t=>new Date(t+9*3600e3).toISOString().slice(5,16).replace("T"," ");
+  // OB / FVG scan on one series: every item, with when it ended (OB: close beyond its stop; FVG: fully filled)
+  const scanZ=(S,tfk,i0,i1)=>{const out=[],m=S.c.length;
+    try{for(const ob of findOBs(S,null)){if(ob.d<i0||ob.d>i1)continue;const sg=ob.sgn;let end=null,touched=false;for(let q=ob.d+1;q<m;q++){if(sg===1?S.c[q]<ob.stop:S.c[q]>ob.stop){end=q;break}if(sg===1?S.l[q]<=ob.top:S.h[q]>=ob.bot)touched=true}
+      out.push({kind:"OB",tf:tfk,sgn:sg,top:ob.top,bot:ob.bot,sweep:ob.sweep,t0:S.t[ob.j0],tc:S.t[ob.d],tE:end==null?null:S.t[end],touched,live:end==null})}}catch(e){}
+    try{for(const f of findFVGs(S,null).fv){if(f.ratio<2||f.i<i0||f.i>i1)continue;const sg=f.sgn;let end=null,part=false;for(let q=f.i+1;q<m;q++){if(sg===1?S.l[q]<=f.bot:S.h[q]>=f.top){end=q;break}if(sg===1?S.l[q]<=f.top:S.h[q]>=f.bot)part=true}
+      out.push({kind:"FVG",tf:tfk,sgn:sg,top:f.top,bot:f.bot,sweep:f.sweep,ratio:f.ratio,ob:f.ob,t0:S.t[f.i-2],tc:S.t[f.i],tE:end==null?null:S.t[end],part,live:end==null})}}catch(e){}
+    return out};
+  const scrRun=(lo,hi)=>{const h2=Math.min(hi,n-1),htf=Object.keys(x.frames||{}).filter(k=>TFMS[k]>TFMS[x.tf]&&SCFG.htf[k]),key=lo+"|"+h2+"|"+n+"|"+SCFG.mode+"|"+htf.join(",");if(SCR.key===key)return SCR;
+    SCR.key=key;SCR.sum="";SCR.z=[];SCR.tl=[];SCR.N=h2-lo+1;SCR.htf=htf;if(h2-lo<20)return SCR;
+    const sl=a=>a.slice(lo,h2+1),Dv={t:sl(D.t),o:sl(D.o),h:sl(D.h),l:sl(D.l),c:sl(D.c),v:sl(D.v)},m=Dv.c.length,P=Dv.c[m-1],all=SCFG.mode!=="live";
+    // this chart's timeframe: only the visible candles are analysed
+    SCR.z.push(...scanZ(Dv,x.tf,0,m-1));
+    // higher timeframes (chosen by the user): full series of that timeframe, items confirmed inside the visible time window
+    const w0=D.t[lo],w1=D.t[h2]+step;
+    for(const k of htf){const H=x.frames[k]&&x.frames[k].D;if(!H||H.c.length<30)continue;let i0=H.t.findIndex(t=>t>=w0);if(i0<0)continue;let i1=H.t.length-1;while(i1>=0&&H.t[i1]>=w1)i1--;if(i1<i0)continue;SCR.z.push(...scanZ(H,k,i0,i1))}
+    if(!all)SCR.z=SCR.z.filter(z=>z.live);
+    try{for(const sg of[1,-1]){const E=tlEvents(Dv,sg);const mk=(ln,bk,touches)=>({sgn:sg,ia:ln.ia+lo,end:bk==null?null:bk+lo,f:q=>E.back(ln.va+ln.slope*(q-lo-ln.ia)),touches});
+      for(const L of E.live.sort((p,q)=>q.line.ib-p.line.ib).slice(0,all?6:4))SCR.tl.push(mk(L.line,null,L.touches));
+      if(all)for(const B of E.breaks.sort((p,q)=>q.bk-p.bk).slice(0,3))SCR.tl.push(mk(B.line,B.bk,B.touches))}}catch(e){}
+    {const P0=x.price||P,pc=v=>((v/P0-1)*100).toFixed(2)+"%",lv=SCR.z.filter(z=>z.live),
+      dn=lv.filter(z=>z.sgn===1&&z.bot<P0).sort((p,q)=>q.top-p.top)[0],upz=lv.filter(z=>z.sgn===-1&&z.top>P0).sort((p,q)=>p.bot-q.bot)[0];
+      const f1=(z,sg)=>{if(!z)return sg===1?"아래 지지 없음":"위 저항 없음";const zz=zoneOf(z.bot,z.top);return `${sg===1?"아래 지지":"위 저항"} ${z.tf} ${z.kind} ${fp(z.bot)}~${fp(z.top)} (${z.bot<=P0&&z.top>=P0?"현재가 걸침":sg===1?pc(z.top):"+"+pc(z.bot)}${zz?" · "+zz.grade+" 구간 겹침":""})`};
+      const cnt=SCR.z.length,lc=lv.length;
+      SCR.sum=`화면 분석(보이는 ${SCR.N}봉 · ${[x.tf,...htf].join("+")} · ${all?`전체 ${cnt}개 중 살아있는 ${lc}개`:`살아있는 ${lc}개`}) · <span class="u">${f1(dn,1)}</span> · <span class="d">${f1(upz,-1)}</span>`}
     return SCR};
   const zoneOf=(lo2,hi2)=>{if(!x.zm)return null;let b=null;for(const k of[...x.zm.sup,...x.zm.res,...x.zm.inside])if(k.hi>=lo2&&k.lo<=hi2&&(!b||"강중약".indexOf(k.grade)<"강중약".indexOf(b.grade)))b=k;return b};
-  const obSt=o=>OBSTATS&&(OBSTATS.stats[`${TK}|${o.sweep?1:0}|*`]||OBSTATS.stats[`all|${o.sweep?1:0}|*`]),fvSt=f=>FVGSTATS&&(FVGSTATS.stats[`${TK}|${f.sweep?1:0}|${f.ratio>=3?1:0}|${f.ob?1:0}`]||FVGSTATS.stats[`${TK}|*|*|*`]||FVGSTATS.stats["all|*|*|*"]);
+  const obSt=o=>{const K=TFK(o.tf||x.tf);return OBSTATS&&(OBSTATS.stats[`${K}|${o.sweep?1:0}|*`]||OBSTATS.stats[`all|${o.sweep?1:0}|*`])},fvSt=f=>{const K=TFK(f.tf||x.tf);return FVGSTATS&&(FVGSTATS.stats[`${K}|${f.sweep?1:0}|${f.ratio>=3?1:0}|${f.ob?1:0}`]||FVGSTATS.stats[`${K}|*|*|*`]||FVGSTATS.stats["all|*|*|*"])};
   const setMode=m=>{st.mode=st.mode===m?null:m;st.pend=null;if(st.mode!=="measure")st.meas=null;if(st.mode!=="cross"&&!st.lp)st.cross=null;for(const b of tools.children)b.classList.toggle("on",b.dataset.t===st.mode||(b.dataset.t==="full"&&box.classList.contains("full")));cv.style.touchAction=st.mode||box.classList.contains("full")?"none":"";
     tip.textContent=st.mode==="hline"?"수평선: 차트를 누른 가격에 선이 생깁니다.":st.mode==="tline"?"추세선: 시작점과 끝점을 차례로 누르세요.":st.mode==="measure"?"측정: 두 지점을 차례로 누르면 가격 차이·%·봉 수가 나옵니다.":st.mode==="erase"?"지우개: 지울 선을 누르세요. 한 번에 모두 지우려면 아래 ‘모두 지우기’.":st.mode==="cross"?"십자선: 손가락으로 끌면 그 봉의 시가·고가·저가·종가가 위에 나옵니다. (평소에도 차트를 길게 누르면 십자선)":tip.textContent;
     let ca=box.querySelector(".clr");if(st.mode==="erase"&&!ca){ca=document.createElement("button");ca.className="clr sec";ca.textContent="모두 지우기";ca.style.cssText="min-height:34px;margin:6px 0 0;font-size:13px";ca.onclick=()=>{if(ca.dataset.k){DRW=[];saveD();ca.dataset.k="";ca.textContent="모두 지우기";tip.textContent="내가 그린 선을 모두 지웠습니다.";req()}else{ca.dataset.k="1";ca.textContent="한 번 더 누르면 모두 삭제"}};box.appendChild(ca)}else if(st.mode!=="erase"&&ca)ca.remove();req()};
@@ -1400,14 +1419,17 @@ function draw(D,x){
   if(LY.zone&&x.zm){const bands=[...x.zm.res.map((k,j)=>[k,"R"+(j+1),"217,45,58"]),...x.zm.sup.map((k,j)=>[k,"S"+(j+1),"0,168,98"]),...x.zm.inside.map(k=>[k,"현재","245,158,11"])];for(const[k,lb,rgb]of bands){if(k.hi<mn||k.lo>mx)continue;const y1=Y(Math.min(k.hi,mx)),y2=Y(Math.max(k.lo,mn)),al=k.grade==="강"?.3:k.grade==="중"?.2:.1;g.fillStyle=`rgba(${rgb},${al})`;g.fillRect(padL,y1,W-padL-padR,Math.max(2,y2-y1));g.fillStyle=`rgb(${rgb})`;g.fillText(lb+" "+k.grade,padL+4,Math.max(y1,padT+10)+(lb[0]==="S"?11:-3)<padT+10?padT+10:(lb[0]==="S"?Math.max(y2,y1+11):y1-3));
     band(y1,Math.max(y2,y1+2),`${lb[0]==="R"?"저항 "+lb:lb[0]==="S"?"지지 "+lb:"현재가 걸친"} 구간 (${k.grade}) ${fp(k.lo)} ~ ${fp(k.hi)}\n겹친 근거: ${k.parts.map(z=>z.label).join(" + ")}`)}}
   if(LY.scr&&!x.bad){const S=scrRun(lo,hi),xr=W-padR;g.save();g.beginPath();g.rect(padL,padT,W-padL-padR,PB-padT);g.clip();g.font="10.5px system-ui";
-    const box2=(z,kind)=>{const lg=z.sgn===1,x1=Math.max(padL,X(z.a)-bw/2),y1=Y(z.top),y2=Y(z.bot);if(y2<padT||y1>PB)return;const zz=zoneOf(z.bot,z.top),fvg=kind==="FVG";
-      g.fillStyle=lg?(fvg?"rgba(14,203,129,.10)":"rgba(14,203,129,.17)"):(fvg?"rgba(246,70,93,.10)":"rgba(246,70,93,.17)");g.fillRect(x1,y1,xr-x1,Math.max(2,y2-y1));g.strokeStyle=lg?"rgba(14,203,129,.85)":"rgba(246,70,93,.85)";g.lineWidth=1;if(fvg)g.setLineDash([4,3]);g.strokeRect(x1,y1,xr-x1,Math.max(2,y2-y1));g.setLineDash([]);
-      const lb=`${kind}${z.sweep?"·스윕":""}${zz?"·"+zz.grade:""}`;g.fillStyle=lg?"#0ecb81":"#f6465d";g.fillText(lb,x1+3,lg?Math.min(y2+11,PB-2):Math.max(y1-3,padT+9));
+    const box2=z=>{const lg=z.sgn===1,fvg=z.kind==="FVG",hx=z.tf!==x.tf,xa=X(iAt(z.t0))-bw/2,xb=z.live?xr:Math.min(xr,X(iAt(z.tE))+bw/2);if(xb<padL||xa>xr)return;const x1=Math.max(padL,xa),y1=Y(z.top),y2=Y(z.bot);if(y2<padT||y1>PB)return;const zz=zoneOf(z.bot,z.top),hgt=Math.max(2,y2-y1);
+      const rgb=lg?"14,203,129":"246,70,93";g.fillStyle=`rgba(${rgb},${z.live?(fvg?.10:.17)*(hx?1.25:1):.05})`;g.fillRect(x1,y1,xb-x1,hgt);g.strokeStyle=`rgba(${rgb},${z.live?.9:.35})`;g.lineWidth=z.live?(hx?2:1):0.8;if(fvg)g.setLineDash([4,3]);g.strokeRect(x1,y1,xb-x1,hgt);g.setLineDash([]);
+      if(z.live){const lb=`${z.tf} ${z.kind}${z.sweep?"·스윕":""}${zz?"·"+zz.grade:""}`;g.font=hx?"bold 10.5px system-ui":"10.5px system-ui";const lw=g.measureText(lb).width;let ly=lg?Math.min(y2+11,PB-2):Math.max(y1-3,padT+9),ok=false;
+        for(let k=0;k<4&&!ok;k++){ok=!LBL.some(r=>x1+3<r.x2&&x1+3+lw>r.x1&&Math.abs(ly-r.y)<11);if(!ok)ly+=lg?11:-11}
+        if(ok&&ly>padT+8&&ly<PB){LBL.push({x1:x1+3,x2:x1+3+lw,y:ly});g.fillStyle=lg?"#0ecb81":"#f6465d";g.fillText(lb,x1+3,ly)}g.font="10.5px system-ui"}
       const st2=fvg?fvSt(z):obSt(z),w=st2?(fvg?st2.ws2:st2.w):null,R=st2?(fvg?st2.Rs2:st2.R):null,dist=((lg?z.top:z.bot)/x.price-1)*100;
-      HS.push({k:"r",x1,y1:Math.min(y1,y2)-3,x2:xr,y2:Math.max(y2,y1+2)+3,t:`화면 분석 · ${lg?"상승":"하락"} ${fvg?"FVG (3캔들 갭)":"오더블럭"} ${fp(z.bot)} ~ ${fp(z.top)} (현재가에서 ${dist>=0?"+":""}${dist.toFixed(2)}%)\n${lg?"지지":"저항"} 후보 · ${fvg?(z.part?"일부 메워짐":"아직 안 메워짐"):(z.touched?"이미 한 번 터치":"아직 터치 안 됨")}${z.sweep?" · 유동성 스윕 뒤 생김":""}${zz?` · 기존 ${zz.grade} 구간과 겹침`:""}\n과거 단독 승률 ${w==null?"-":Math.round(w*100)+"%"}, 평균 ${R==null?"-":(R>=0?"+":"")+R.toFixed(2)+"R"} → 단독으론 부족, 다른 근거와 겹칠 때만`})};
-    for(const z of S.fv)box2(z,"FVG");for(const z of S.ob)box2(z,"OB");
-    g.lineWidth=1.6;for(const t of S.tl){const a=Math.max(t.ia,lo),b2=hi+ext;if(b2<=a)continue;g.strokeStyle=t.sgn===1?"#0ecb81":"#f6465d";g.beginPath();g.moveTo(X(a),Y(t.f(a)));g.lineTo(X(b2),Y(t.f(b2)));g.stroke();
-      seg(X(a),Y(t.f(a)),X(b2),Y(t.f(b2)),`화면 분석 · ${t.sgn===1?"상승 추세선 (저점 연결)":"하락 추세선 (고점 연결)"} · 터치 ${t.touches}회\n지금 ${fp(t.f(n))} · ${t.sgn===1?"닿고 반등하면 롱 후보, 종가 이탈하면 돌파":"닿고 밀리면 숏 후보, 종가 돌파하면 리테스트 대기"}`)}
+      const stat=z.live?(fvg?(z.part?"일부 메워짐":"아직 안 메워짐"):(z.touched?"이미 한 번 터치":"아직 터치 안 됨")):(fvg?`${kst(z.tE)} 다 메워져 끝남`:`${kst(z.tE)} 종가가 손절선 넘어 무효`);
+      HS.push({k:"r",x1,y1:Math.min(y1,y2)-3,x2:xb,y2:Math.max(y2,y1+2)+3,live:z.live,t:`화면 분석 · [${z.tf}${hx?" 상위 시간대":" 이 차트"}] ${lg?"상승":"하락"} ${fvg?"FVG (3캔들 갭)":"오더블럭"} ${fp(z.bot)} ~ ${fp(z.top)}${z.live?` (현재가에서 ${dist>=0?"+":""}${dist.toFixed(2)}%)`:""}\n${kst(z.t0)} KST 형성 · ${z.live?(lg?"지지":"저항")+" 후보 · ":"지나간 구간 · "}${stat}${z.sweep?" · 유동성 스윕 뒤 생김":""}${z.live&&zz?` · 기존 ${zz.grade} 구간과 겹침`:""}\n${z.tf} 과거 단독 승률 ${w==null?"-":Math.round(w*100)+"%"}, 평균 ${R==null?"-":(R>=0?"+":"")+R.toFixed(2)+"R"} → 단독으론 부족, 다른 근거와 겹칠 때만`})};
+    const LBL=[];const ord=[...S.z].sort((p,q)=>(p.live-q.live)||((p.tf!==x.tf)-(q.tf!==x.tf)));for(const z of ord)box2(z);
+    for(const t of S.tl){const a=Math.max(t.ia,lo),b2=t.end==null?hi+ext:Math.min(t.end,hi+ext);if(b2<=a)continue;const dead=t.end!=null;g.lineWidth=dead?1:1.6;g.strokeStyle=dead?"rgba(132,142,156,.55)":t.sgn===1?"#0ecb81":"#f6465d";if(dead)g.setLineDash([5,4]);g.beginPath();g.moveTo(X(a),Y(t.f(a)));g.lineTo(X(b2),Y(t.f(b2)));g.stroke();g.setLineDash([]);
+      seg(X(a),Y(t.f(a)),X(b2),Y(t.f(b2)),dead?`화면 분석 · [${x.tf} 이 차트] ${t.sgn===1?"상승":"하락"} 추세선 (회색 점선) · ${kst(D.t[t.end])} KST 종가로 돌파됨 · 터치 ${t.touches}회\n돌파 뒤에는 반대 역할(지지↔저항) 리테스트 자리로 참고`:`화면 분석 · [${x.tf} 이 차트] ${t.sgn===1?"상승 추세선 (저점 연결)":"하락 추세선 (고점 연결)"} · 터치 ${t.touches}회\n지금 ${fp(t.f(n))} · ${t.sgn===1?"닿고 반등하면 롱 후보, 종가 이탈하면 돌파":"닿고 밀리면 숏 후보, 종가 돌파하면 리테스트 대기"}`)}
     g.restore();g.lineWidth=1;g.font="11px system-ui"}
   for(let i=lo;i<=hi;i++){const up=D.c[i]>=D.o[i],col=up?"#0ecb81":"#f6465d",px=X(i);g.strokeStyle=col;g.fillStyle=col;g.beginPath();g.moveTo(px,Y(D.h[i]));g.lineTo(px,Y(D.l[i]));g.stroke();const y1=Y(Math.max(D.o[i],D.c[i])),y2=Y(Math.min(D.o[i],D.c[i]));g.fillRect(px-bw/2,y1,bw,Math.max(1,y2-y1))}
   if(LV){const px=X(n),col=LV.c>=LV.o?"#0ecb81":"#f6465d";g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(px,Y(LV.h));g.lineTo(px,Y(Math.max(LV.o,LV.c)));g.moveTo(px,Y(Math.min(LV.o,LV.c)));g.lineTo(px,Y(LV.l));g.stroke();const y1=Y(Math.max(LV.o,LV.c)),y2=Y(Math.min(LV.o,LV.c));g.strokeRect(px-bw/2,y1,bw,Math.max(1,y2-y1));
@@ -1469,14 +1491,14 @@ function draw(D,x){
     if(!moved&&was===1){st.cross=null;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,i=Math.round(geo.lo+(px-geo.padL)/geo.barW-0.5);st.sel=i>=0&&i<n?i:null;req();
       let best=null,bd=14;for(const h of geo.hits||[])if(h.k==="s"){const dx=h.x2-h.x1,dy=h.y2-h.y1,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,((px-h.x1)*dx+(py-h.y1)*dy)/L2)):0,d=Math.hypot(px-h.x1-u*dx,py-h.y1-u*dy);if(d<bd){bd=d;best=h}}
       const onBar=i>=0&&i<n&&i>=geo.lo&&py>=geo.Y(D.h[i])-6&&py<=geo.Y(D.l[i])+6;
-      if(!best)best=(geo.hits||[]).filter(h=>h.k==="r"&&px>=h.x1&&px<=h.x2&&py>=h.y1&&py<=h.y2).sort((p,q)=>(p.y2-p.y1)-(q.y2-q.y1))[0]||null;
+      if(!best)best=(geo.hits||[]).filter(h=>h.k==="r"&&px>=h.x1&&px<=h.x2&&py>=h.y1&&py<=h.y2).sort((p,q)=>((q.live?1:0)-(p.live?1:0))||((p.y2-p.y1)-(q.y2-q.y1)))[0]||null;
       if(!best&&!onBar)best=(geo.hits||[]).find(h=>h.k==="b"&&py>=h.y1-3&&py<=h.y2+3)||null;
       if(best)tip.textContent=best.t;
       else if(i>=0&&i<n){const t=new Date(D.t[i]+9*3600e3).toISOString().slice(5,16).replace("T"," ");tip.textContent=`${t} KST 봉 · 시가 ${fp(D.o[i])} · 고가 ${fp(D.h[i])} · 저가 ${fp(D.l[i])} · 종가 ${fp(D.c[i])}`}}
     snap()};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
   cv.addEventListener("wheel",e=>{e.preventDefault();st.N*=e.deltaY>0?1.15:1/1.15;req()},{passive:false});
-  CHARTS.push({tick:()=>{if(x.live&&!st.off)req()},repaint:req,set:v=>{st.N=v;st.off=0;req()},layers:()=>{for(const b of lyr.children)b.classList.toggle("on",!!LY[b.dataset.l]);req()}});
+  CHARTS.push({tick:()=>{if(x.live&&!st.off)req()},repaint:req,set:v=>{st.N=v;st.off=0;req()},layers:()=>{for(const b of lyr.children)b.classList.toggle("on",!!LY[b.dataset.l]);scfPaint();req()}});
   new ResizeObserver(req).observe(cv);paint();
 }
 // ---- one-screen conclusion: every trade idea from every technique, scored on the same scale (expected % per trade, fees included) ----
@@ -1578,7 +1600,7 @@ async function run(){
   try{
     const list=tf==="all"?["1h","4h","1d"]:[tf];$("out").innerHTML="";CHARTS.length=0;LIVE.items.length=0;liveStart();const sum=[];
     for(const t of list){const{D,inst,trendEma,htfNote,frames,srcNote,live,bad,binOnly,dz}=await fetchAll(coin,t);
-      const x=analyze(D,(binOnly?inst.split("_")[0]+"/USDT":inst.replace("_","/"))+" "+t,t,trendEma);x._D=D;x.htfNote=htfNote;x.live=live;x.inst=inst;x.bad=bad||null;x.binOnly=!!binOnly;x.dzN=dz?dz.N:0;x.dzK=dz?dz.k:0;try{x.obs=obAnalyze(D,t,trendEma,x.setups)}catch(e){x.obs=[]}try{x.fvgs=fvgAnalyze(D,t,trendEma,x.obs)}catch(e){x.fvgs=[]}try{cfAnalyze(D,t,x.fvgs,trendEma)}catch(e){}try{x.tls=tlAnalyze(D,t)}catch(e){x.tls=[]}try{x.chs=chAnalyze(D,t)}catch(e){x.chs=[]}try{x.fks=fkAnalyze(D,t,trendEma);x.pools=fkPools(D)}catch(e){x.fks=[];x.pools=null}
+      const x=analyze(D,(binOnly?inst.split("_")[0]+"/USDT":inst.replace("_","/"))+" "+t,t,trendEma);x._D=D;x.frames=frames;x.htfNote=htfNote;x.live=live;x.inst=inst;x.bad=bad||null;x.binOnly=!!binOnly;x.dzN=dz?dz.N:0;x.dzK=dz?dz.k:0;try{x.obs=obAnalyze(D,t,trendEma,x.setups)}catch(e){x.obs=[]}try{x.fvgs=fvgAnalyze(D,t,trendEma,x.obs)}catch(e){x.fvgs=[]}try{cfAnalyze(D,t,x.fvgs,trendEma)}catch(e){}try{x.tls=tlAnalyze(D,t)}catch(e){x.tls=[]}try{x.chs=chAnalyze(D,t)}catch(e){x.chs=[]}try{x.fks=fkAnalyze(D,t,trendEma);x.pools=fkPools(D)}catch(e){x.fks=[];x.pools=null}
       try{const A=atr(D.h,D.l,D.c)[D.c.length-1],ex=[];for(const s of x.setups){const v=s.state==="waiting"?s.trigger:s.entry;if(Number.isFinite(v))ex.push({lo:v-0.1*A,hi:v+0.1*A,kind:"PT",label:`${t} ${s.name} ${s.state==="waiting"?"돌파선":"진입선"}`,tf:t,w:1*(ZTFW[t]||1)})}x.zm=buildZoneMap(frames,t,ex);x.zm.tfsUsed=Object.keys(frames)}catch(e){x.zm=null}
       if(x.bad){x.support=NaN;x.resistance=NaN;x.setups=[];x.obs=[];x.fvgs=[];x.tls=[];x.chs=[];x.fks=[];x.pools=null;x.zm=null;sum.push(`${t} · ${SRCN(inst)} 거래가 거의 없어 분석 중지 (최근 ${x.bad.N}봉 중 ${x.bad.k}봉 거래 0)`)}
       render(x,D,srcNote,list.length>1);
