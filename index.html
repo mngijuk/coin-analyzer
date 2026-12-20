@@ -337,10 +337,10 @@ function activeSetups(D, recent = 5) {
 
 function mkAnalyzer(STATS) {
   const lookup = (p, d, tf, grade) => {
-    for (const t of (tf === "15m" ? [tf, "30m", "all"] : [tf, "all"])) { const s = STATS.stats[`${p}|${d}|${t}|${grade}`]; if (s && s.n >= 40) return [t, s]; }
+    for (const t of (tf === "15m" || tf === "5m" ? [tf, "30m", "all"] : [tf, "all"])) { const s = STATS.stats[`${p}|${d}|${t}|${grade}`]; if (s && s.n >= 40) return [t, s]; }
     return ["all", STATS.stats[`${p}|${d}|all|${grade}`] || null];
   };
-  const upShare = (p, tf, lt) => { for (const t of (tf === "15m" ? [tf, "30m", "all"] : [tf, "all"])) { const v = STATS.up[`${p}|${t}|${lt}`]; if (v && v[1] >= 40) return v; } return null; };
+  const upShare = (p, tf, lt) => { for (const t of (tf === "15m" || tf === "5m" ? [tf, "30m", "all"] : [tf, "all"])) { const v = STATS.up[`${p}|${t}|${lt}`]; if (v && v[1] >= 40) return v; } return null; };
   const edge = (s) => {
     if (!s) return "표본 부족"; if (s.n < 40) return "표본 부족 – 참고용";
     const oR = s.on ? s.oR : s.R;
@@ -455,7 +455,7 @@ function activeOBs(D, trendEma, recent = 3) {
   return out;
 }
 function mkOBAnalyzer(OBS) {
-  const th = { "15m": 0.5, "30m": 0.7, "1h": 1.0, "4h": 2.0, "1d": 4.0 };
+  const th = { "5m": 0.3, "15m": 0.5, "30m": 0.7, "1h": 1.0, "4h": 2.0, "1d": 4.0 };
   return function (D, tf, trendEma, patternSetups) {
     const n = D.c.length, price = D.c[n - 1], act = activeOBs(D, trendEma);
     const pick = [];
@@ -752,7 +752,7 @@ function mkCHAnalyzer(CS) {
 if (typeof module !== "undefined") Object.assign(module.exports, { chScan, mkCHAnalyzer });
 
 // ===== Multi-timeframe key-zone map (confluence) =====
-const ZTFW = { "15m": 0.7, "30m": 0.8, "1h": 1, "4h": 1.5, "1d": 2 };
+const ZTFW = { "5m": 0.6, "15m": 0.7, "30m": 0.8, "1h": 1, "4h": 1.5, "1d": 2 };
 function zoneItems(D, tf, trendEma) {
   const { o, h, l, c } = D, n = c.length, a = atr(h, l, c), A = a[n - 1], items = [];
   const tfw = ZTFW[tf] || 1;
@@ -879,7 +879,7 @@ function fakeScan(D, sgn) {
 }
 function mkFKAnalyzer(FS) {
   const look = (s, tf, kind, tr, lw, st) => {
-    const t = ["1h", "4h", "1d", "30m"].includes(tf) ? tf : tf === "15m" ? "30m" : "1h";
+    const t = ["1h", "4h", "1d", "30m"].includes(tf) ? tf : tf === "15m" || tf === "5m" ? "30m" : "1h";
     for (const k of [`${s}|${t}|${kind}|${tr}|${lw}|${st}`, `${s}|${t}|${kind}|${tr}|*|*`, `${s}|${t}|${kind}|*|*|*`, `${s}|all|${kind}|*|*|*`]) if (FS.stats[k]) return Object.assign({ key: k }, FS.stats[k]);
     return null;
   };
@@ -937,7 +937,7 @@ if (typeof module !== "undefined") Object.assign(module.exports, { fkPools });
 
 // ===== FVG confluence: phenomena that appeared together with the FVG + "just before the next structure" targets =====
 // Mirrors patternlab/confl.py (BTC/ETH/XRP/SOL 30m/1h/4h 2020~ backtest -> cf_stats.json)
-const TFK = (tf) => (["30m", "1h", "4h", "1d"].includes(tf) ? tf : tf === "15m" ? "30m" : "all");
+const TFK = (tf) => (["30m", "1h", "4h", "1d"].includes(tf) ? tf : tf === "15m" || tf === "5m" ? "30m" : "all");
 // candle 2 (i-1) of the FVG closes through a trendline drawn from confirmed swing highs (bull) / lows (bear).
 // returns the number of touches of the broken line (0 = no break)
 function cfTLBreak(D, sw, a, i, sgn) {
@@ -1022,7 +1022,7 @@ function mkCFAnalyzer(CF) {
         let best = P.r2 ? "r2" : null;
         if (P.sp && Number.isFinite(t1) && s * (t1 - f.entry) > 0 && (!best || P.sp.R > P.r2.R)) best = "sp";
         f.cf = { engulf, tlb, tl, tr, ob, sweep: swp, big: f.ratio >= 3, st, t1, t2, r2, rrSt, risk, riskPct, tiny: riskPct < 0.15, P, best,
-          tfNote: tf === "1d" ? "4시간봉 통계 참고" : tf === "15m" ? "30분봉 통계로 대체" : "" };
+          tfNote: tf === "1d" ? "4시간봉 통계 참고" : tf === "15m" || tf === "5m" ? "30분봉 통계로 대체" : "" };
       } catch (e) {}
     }
     return picks;
@@ -1050,10 +1050,10 @@ const FKSTATS={"stats":{"A1|1d|fake|0|0|0":{"n":998,"w":0.442,"R":-0.058,"Rs":-0
 const fkAnalyze=mkFKAnalyzer(FKSTATS);
 let CACHE=new Map();
 const $=id=>document.getElementById(id);
-const TFMS={"15m":9e5,"30m":1.8e6,"1h":3.6e6,"4h":1.44e7,"1d":8.64e7};
-const CDC={"15m":"15m","30m":"30m","1h":"1h","4h":"4h","1d":"1D"};
+const TFMS={"5m":3e5,"15m":9e5,"30m":1.8e6,"1h":3.6e6,"4h":1.44e7,"1d":8.64e7};
+const CDC={"5m":"5m","15m":"15m","30m":"30m","1h":"1h","4h":"4h","1d":"1D"};
 // EMA200 of the chart timeframe, approximated on the next timeframe up (only 50 candles per call)
-const HTF={"15m":["1h",50],"30m":["4h",25],"1h":["4h",50],"4h":["1D",33],"1d":["7D",29]};
+const HTF={"5m":["30m",33],"15m":["1h",50],"30m":["4h",25],"1h":["4h",50],"4h":["1D",33],"1d":["7D",29]};
 const KO={"비트코인":"BTC","비트":"BTC","이더리움":"ETH","이더":"ETH","솔라나":"SOL","솔":"SOL","리플":"XRP","도지":"DOGE","도지코인":"DOGE","에이다":"ADA","체인링크":"LINK","아발란체":"AVAX","라이트코인":"LTC","트론":"TRX","폴카닷":"DOT","비엔비":"BNB","수이":"SUI","페페":"PEPE","시바이누":"SHIB","니어":"NEAR","앱토스":"APT","아비트럼":"ARB","톤":"TON","스텔라":"XLM","월드코인":"WLD","크로노스":"CRO"};
 const SERVER="Crypto.com",TOOL="get_candlestick";
 const STANDALONE=true;
@@ -1066,7 +1066,7 @@ const XS=[{id:"bn",name:"바이낸스",rest:"https://api.binance.com",ws:"wss://
 let MKT="perp";try{const m=localStorage.getItem("mkt");if(m==="spot"||m==="perp")MKT=m}catch{}
 const MKTN=()=>MKT==="perp"?"선물(무기한)":"현물";
 const XDOWN=new Set(),XOF=new Map(),XLIM=301;
-const BTF={"15m":"15m","30m":"30m","1h":"1h","4h":"4h","1D":"1d","7D":"1w"},OTF={"15m":"15m","30m":"30m","1h":"1H","4h":"4H","1D":"1Dutc","7D":"1Wutc"},YTF={"15m":"15","30m":"30","1h":"60","4h":"240","1D":"D","7D":"W"};
+const BTF={"5m":"5m","15m":"15m","30m":"30m","1h":"1h","4h":"4h","1D":"1d","7D":"1w"},OTF={"5m":"5m","15m":"15m","30m":"30m","1h":"1H","4h":"4H","1D":"1Dutc","7D":"1Wutc"},YTF={"5m":"5","15m":"15","30m":"30","1h":"60","4h":"240","1D":"D","7D":"W"};
 const SRCN=inst=>STANDALONE?((inst&&XOF.get(inst))||"거래소"):"Crypto.com";
 async function xGet(url,ms){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(url,{signal:c.signal,cache:"no-store"});let j=null;try{j=await r.json()}catch{}return{st:r.status,j}}finally{clearTimeout(tm)}}
 async function xOne(X,sym,tf,lim,mk){const b=sym.split("_")[0],q=sym.split("_")[1],pf=(mk||MKT)==="perp";if(pf&&!X.frest)throw new Error("선물 미지원");
@@ -1113,7 +1113,7 @@ async function candles(inst,timeframe,fresh){
   const ck=inst+"|"+timeframe,bk=Math.floor(Date.now()/(CSTEP[timeframe]||6e4)),c=CACHE.get(ck);
   if(c&&c.bk===bk&&!fresh){const D=await c.p;return cloneD(D)}
   const pr=candles0(inst,timeframe);CACHE.set(ck,{p:pr,bk});pr.catch(()=>CACHE.delete(ck));return cloneD(await pr)}
-const CSTEP={"15m":9e5,"30m":1.8e6,"1h":3.6e6,"4h":1.44e7,"1D":8.64e7,"7D":6.048e8};
+const CSTEP={"5m":3e5,"15m":9e5,"30m":1.8e6,"1h":3.6e6,"4h":1.44e7,"1D":8.64e7,"7D":6.048e8};
 const cloneD=D=>({t:D.t.slice(),o:D.o.slice(),h:D.h.slice(),l:D.l.slice(),c:D.c.slice(),v:D.v.slice()});
 async function candles0(inst,timeframe,lim){
   if(STANDALONE)return xCandles(inst,timeframe,lim);
@@ -1146,14 +1146,14 @@ async function fetchAll(coin,tf){
       const dz=deadOf(raw),thin=dz.r>=THIN;
       if(thin&&probe)return{probe:true,inst,dz};
       if(thin){const HB=H?merge(EMP,H,tf).D:null;
-        if(HB&&HB.c.length>=60){const others=["1h","4h","1d"].filter(k=>k!==tf),frames={};frames[tf]={D:HB,trendEma:null};
+        if(HB&&HB.c.length>=60){const others=(tf==="5m"?["15m","1h","4h","1d"]:["1h","4h","1d"]).filter(k=>k!==tf),frames={};frames[tf]={D:HB,trendEma:null};
           const got=await Promise.all(others.map(k=>hist(b,k).then(HH=>HH?merge(EMP,HH,k).D:null).catch(()=>null)));others.forEach((k,i)=>{if(got[i]&&got[i].c.length>=20)frames[k]={D:got[i],trendEma:null}});
           let trendEma=null,htfNote="EMA200 (자체 계산)";if(HB.c.length<250){let e2=HB.c[0];const al=2/(HB.c.length+1);for(let i=1;i<HB.c.length;i++)e2=al*HB.c[i]+(1-al)*e2;trendEma=e2;htfNote="현재 시간봉 평균(상위 봉 부족)";frames[tf].trendEma=trendEma}
           return{D:HB,inst,trendEma,htfNote,frames,srcNote:`바이낸스 ${HB.c.length}봉만 사용 (Crypto.com ${inst.replace("_","/")}는 최근 ${dz.N}봉 중 ${dz.k}봉이 거래 0이라 실제 시장과 달라 제외 · 실시간 아님)`,live:null,binOnly:true,dz}}}
       const MG=merge(raw,H,tf),D=MG.D;
-      const srcNote=MG.nh?`바이낸스 과거 ${MG.nh}봉 + Crypto.com 실시간 ${MG.nc}봉`:(MG.gap?`Crypto.com ${MG.nc}봉 (과거 데이터와 시간이 끊겨 이어붙이지 않음)`:rej?`Crypto.com ${MG.nc}봉 (바이낸스 같은 이름 코인과 가격이 달라 과거 데이터를 이어붙이지 않음)`:(STANDALONE?`${SRCN(inst)} 실시간 ${MG.nc}봉`:`Crypto.com ${MG.nc}봉 (이 코인은 과거 데이터 없음)`));
+      const srcNote=MG.nh?`바이낸스 과거 ${MG.nh}봉 + Crypto.com 실시간 ${MG.nc}봉`:(MG.gap?`Crypto.com ${MG.nc}봉 (과거 데이터와 시간이 끊겨 이어붙이지 않음)`:rej?`Crypto.com ${MG.nc}봉 (바이낸스 같은 이름 코인과 가격이 달라 과거 데이터를 이어붙이지 않음)`:(STANDALONE?`${SRCN(inst)} 실시간 ${MG.nc}봉`:(tf==="5m"?`Crypto.com 최근 ${MG.nc}봉 (5분봉은 과거 데이터를 이어붙이지 않음)`:`Crypto.com ${MG.nc}봉 (이 코인은 과거 데이터 없음)`)));
       // other timeframes for the zone map: fetched in parallel, served from cache until their candle closes
-      const others=["1h","4h","1d"].filter(k=>k!==tf);
+      const others=(tf==="5m"?["15m","1h","4h","1d"]:["1h","4h","1d"]).filter(k=>k!==tf);
       const got=await Promise.all(others.map(k=>Promise.all([candles(inst,CDC[k]),useH?hist(b,k):null]).then(([F,HH])=>merge(closed(F,k),HH,k).D).catch(()=>null)));
       const frames={};frames[tf]={D,trendEma:null};others.forEach((k,i)=>{if(got[i]&&got[i].c.length>=20)frames[k]={D:got[i],trendEma:null}});
       let trendEma=null,htfNote="EMA200 (자체 계산)";
@@ -1601,7 +1601,7 @@ function liveStart(){clearInterval(LIVE.timer);LIVE.timer=setInterval(liveTick,S
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")liveTick()});
 function render(x,D,src,multi){
   const closed=new Date(D.t[D.t.length-1]+TFMS[x.tf]+9*3600e3).toISOString().slice(0,16).replace("T"," ");
-  $("out").insertAdjacentHTML("beforeend",`<div class="card"><div class="small">${esc(src)} · ${esc(closed)} KST 마감 봉까지 · 봉 ${D.c.length}개 · 추세 기준 ${esc(x.htfNote||"")}${x.tf==="30m"?" · 30분봉 승률: BTC·ETH·XRP·SOL 2020년~ 재백테스트":x.tf==="15m"?" · 15분봉은 별도 통계가 없어 30분봉 승률로 대신 표시":""}</div>${D.c.length<40?`<div class="small" style="color:var(--r)">봉 수가 적어 큰 패턴은 잡히지 않을 수 있습니다. 4h·1h도 함께 보세요.</div>`:""}<div class="big">${esc(x.symbol)} <span class="lvp">${fp(x.live?x.live.c:x.price)}</span></div><div class="small lvn">${liveNote(x)}</div>
+  $("out").insertAdjacentHTML("beforeend",`<div class="card"><div class="small">${esc(src)} · ${esc(closed)} KST 마감 봉까지 · 봉 ${D.c.length}개 · 추세 기준 ${esc(x.htfNote||"")}${x.tf==="30m"?" · 30분봉 승률: BTC·ETH·XRP·SOL 2020년~ 재백테스트":x.tf==="15m"?" · 15분봉은 별도 통계가 없어 30분봉 승률로 대신 표시":x.tf==="5m"?" · 5분봉은 별도 통계가 없어 30분봉 승률로 대신 표시 (짧은 봉일수록 수수료 비중이 커서 실제 성과는 더 낮을 수 있음)":""}</div>${D.c.length<40?`<div class="small" style="color:var(--r)">봉 수가 적어 큰 패턴은 잡히지 않을 수 있습니다. 4h·1h도 함께 보세요.</div>`:""}<div class="big">${esc(x.symbol)} <span class="lvp">${fp(x.live?x.live.c:x.price)}</span></div><div class="small lvn">${liveNote(x)}</div>
 ${x.bad?"":`<div class="small">장기 평균선 ${fp(x.ema200)} → 큰 추세 <b>${x.trend}</b> · 지지 ${fp(x.support)} · 저항 ${fp(x.resistance)}</div>`}</div>`);
   const hdr=$("out").lastElementChild;
   if(x.bad){$("out").insertAdjacentHTML("beforeend",badCard(x));draw(D,x);LIVE.items.push({x,box:hdr,chart:CHARTS[CHARTS.length-1]});if(STANDALONE)wsSync();return}
