@@ -222,10 +222,13 @@ def google_events():
 
 
 def okx():
-    out = []
-    for typ in ("announcements-new-listings", "announcements-delistings"):
-        j = json.loads(get(f"https://www.okx.com/api/v5/support/announcements?annType={typ}"))
-        for g in j.get("data", []):
+    base, out = "https://www.okx.com/api/v5/support/", []
+    types = [t["annType"] for t in json.loads(get(base + "announcement-types")).get("data", [])]
+    want = [t for t in types if re.search(r"listing", t)]
+    if not want:
+        raise ValueError("공지 종류 " + ",".join(types)[:200])
+    for typ in want[:3]:
+        for g in json.loads(get(f"{base}announcements?annType={typ}")).get("data", []):
             for a in g.get("details", []):
                 out.append(item(int(a["pTime"]), a["title"], a["url"], "OKX 공지", "en", True))
     return [x for x in out if x]
@@ -241,6 +244,8 @@ def bitget():
         if rows is None or (rows and not isinstance(rows[0], dict)):
             raise ValueError("응답 형식 " + json.dumps(j)[:200])
         for a in rows:
+            if "cTime" not in a:
+                raise ValueError("응답 항목 " + json.dumps(a)[:180])
             out.append(item(int(a["cTime"]), a["annTitle"], a["annUrl"], "Bitget 공지", "en", True))
     return [x for x in out if x]
 
@@ -278,7 +283,6 @@ SOURCES = [
  ("blockmedia", "블록미디어", lambda: rss("https://www.blockmedia.co.kr/feed", "블록미디어", "ko")),
  ("gcoin", "구글뉴스 (코인별)", google_coins),
  ("gevent", "구글뉴스 (상장·상폐·ETF)", google_events),
- ("coindesk", "CoinDesk", lambda: rss("https://www.coindesk.com/arc/outboundfeeds/rss/", "CoinDesk", "en")),
  ("cointelegraph", "Cointelegraph", lambda: rss("https://cointelegraph.com/rss", "Cointelegraph", "en")),
  ("decrypt", "Decrypt", lambda: rss("https://decrypt.co/feed", "Decrypt", "en")),
  ("bithumb", "빗썸 공지", bithumb),
