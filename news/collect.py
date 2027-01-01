@@ -7,7 +7,7 @@
   python3 news/collect.py --events news/events.json --prev prev.json --out latest.json
 """
 import argparse, datetime as dt, hashlib, html, json, os, re, sys, time
-import urllib.parse, urllib.request
+import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
@@ -37,10 +37,10 @@ NOT_COIN = {"ETF", "ETP", "SEC", "FED", "CPI", "FOMC", "GDP", "USD", "USDT", "US
             "RWA", "TVL", "ATH", "DAO", "DEFI", "L1", "L2", "UTC", "KST", "CFTC", "NFP", "PPI", "PCE", "FTX", "ICO", "IEO", "TGE", "APR", "APY", "VIP", "P2P", "KYC", "AML", "EVM", "FSC", "FSS", "FIU", "BOJ", "ECB", "IMF", "MOU", "PMI", "STO", "CBDC", "ISA", "ESG", "LLM", "GPU", "DOJ", "BIS", "FDIC", "OCC", "CME", "NYSE"}
 
 CATS = [  # 위에서부터 먼저 맞는 것
- ("delist", 3, r"상장\s?폐지|상폐|거래\s?지원\s?종료|거래\s?종료|유의\s?종목|투자\s?유의|delist|suspend(s|ing)? trading|trading suspension|monitoring tag|removal of (spot|trading)|cease trading"),
+ ("delist", 3, r"상장\s?폐지|상폐|거래\s?지원.{0,14}종료|거래\s?종료|유의\s?종목|투자\s?유의|delist|suspend(s|ing)? trading|trading suspension|monitoring tag|removal of (spot|trading)|cease trading"),
  ("etf", 3, r"\bETFs?\b|\bETPs?\b|상장지수|이티에프"),
- ("hack", 3, r"해킹|탈취|유출|exploit|hack(ed|er|s)?\b|drain(ed)?|stolen|보안\s?사고"),
- ("list", 3, r"신규\s?상장|디지털\s?자산\s?추가|원화\s?마켓\s?추가|마켓\s?추가|거래\s?지원(?!\s?종료)|현물\s?(거래|상장)|\blists?\b|listing|will list|to list|new spot|spot trading|trading pair|상장"),
+ ("hack", 3, r"해킹|탈취|정보\s?유출|exploit|hack(ed|er|s)?\b|drain(ed)?|stolen|보안\s?사고"),
+ ("list", 3, r"신규\s?상장|디지털\s?자산\s?추가|원화\s?마켓\s?추가|마켓\s?추가|거래\s?지원(?!.{0,14}종료)|현물\s?(거래|상장)|\blists?\b|listing|will list|to list|new spot|spot trading|trading pair|상장"),
  ("unlock", 2, r"락업\s?해제|물량\s?해제|언락|에스크로|token unlock|unlocks?\b|escrow"),
  ("upgrade", 2, r"업그레이드|하드포크|메인넷|hard fork|upgrade|mainnet|testnet"),
  ("partner", 2, r"협업|제휴|파트너|협약|MOU|손잡|맞손|partner|collaborat|teams? up|integrat|acquire|acquisition|인수|도입|채택|adopt"),
@@ -49,7 +49,7 @@ CATS = [  # 위에서부터 먼저 맞는 것
 ]
 CATS = [(c, i, re.compile(p, re.I)) for c, i, p in CATS]
 SCHEDULABLE = {"delist", "list", "etf", "unlock", "upgrade"}
-PRICEY = re.compile(r"전망|예측|시세|급등|급락|목표가|price prediction|forecast|price analysis|rally", re.I)
+PRICEY = re.compile(r"전망|예측|시세|급등|급락|목표가|브리핑|시황|유입|유출|inflow|outflow|price prediction|forecast|price analysis|rally", re.I)
 
 GN_COINS = ["BTC", "ETH", "XRP", "SOL", "DOGE", "PEPE", "SHIB", "ADA", "SUI", "LINK"]
 
@@ -60,8 +60,11 @@ def log(level, msg):
 
 def get(url, timeout=20):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; coin-news-reader/1.0)", "Accept": "*/*", "Accept-Language": "ko,en;q=0.8"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(4_000_000)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read(4_000_000)
+    except urllib.error.HTTPError as e:
+        raise ValueError(f"HTTP {e.code} " + clean(e.read(300).decode("utf-8", "replace"))[:60]) from None
 
 
 def clean(s):
@@ -139,6 +142,8 @@ def future_date(title, pub_ms):
 
 
 def hhmm(title):
+    if m := re.search(r"(오전|오후)\s*(\d{1,2})시(?:\s*(\d{1,2})분)?", title):
+        return f"{int(m.group(2)) % 12 + (12 if m.group(1) == '오후' else 0):02d}:{int(m.group(3) or 0):02d}"
     m = re.search(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", title)
     return f"{int(m.group(1)):02d}:{m.group(2)}" if m else None
 
@@ -226,23 +231,16 @@ def okx():
     return [x for x in out if x]
 
 
-def bybit():
-    out = []
-    for typ in ("new_crypto", "delistings"):
-        j = json.loads(get(f"https://api.bybit.com/v5/announcements/index?locale=en-US&type={typ}&limit=20"))
-        for a in (j.get("result") or {}).get("list", []):
-            x = item(int(a.get("publishTime") or a["dateTimestamp"]), a["title"], a["url"], "Bybit 공지", "en", True)
-            if x:
-                x["_d"] = a.get("description") or ""
-                out.append(x)
-    return out
-
-
 def bitget():
     out = []
     for typ in ("coin_listings", "symbol_delisting"):
         j = json.loads(get(f"https://api.bitget.com/api/v2/public/annoucements?language=en_US&annType={typ}"))  # 경로 철자는 공식 그대로
-        for a in j.get("data") or []:
+        rows = j.get("data") or []
+        if isinstance(rows, dict):
+            rows = next((v for v in rows.values() if isinstance(v, list)), None)
+        if rows is None or (rows and not isinstance(rows[0], dict)):
+            raise ValueError("응답 형식 " + json.dumps(j)[:200])
+        for a in rows:
             out.append(item(int(a["cTime"]), a["annTitle"], a["annUrl"], "Bitget 공지", "en", True))
     return [x for x in out if x]
 
@@ -259,7 +257,7 @@ def bithumb():
 
 def macro_week(events_out):
     """이번 주 미국 주요 지표(영향도 높음)만 일정으로."""
-    ko = [("FOMC", "FOMC"), ("Federal Funds", "미국 기준금리 결정"), ("Core CPI", "미국 근원 소비자물가(CPI)"), ("CPI", "미국 소비자물가(CPI)"), ("Non-Farm", "미국 비농업 고용"), ("Unemployment Rate", "미국 실업률"),
+    ko = [("FOMC Meeting Minutes", "미국 FOMC 의사록 공개"), ("FOMC Press", "미국 연준 의장 기자회견"), ("FOMC", "미국 FOMC"), ("Federal Funds", "미국 기준금리 결정"), ("Core CPI", "미국 근원 소비자물가(CPI)"), ("CPI", "미국 소비자물가(CPI)"), ("Non-Farm", "미국 비농업 고용"), ("Unemployment Rate", "미국 실업률"),
           ("Core PPI", "미국 근원 생산자물가(PPI)"), ("PPI", "미국 생산자물가(PPI)"), ("PCE", "미국 PCE 물가"), ("GDP", "미국 GDP"), ("Retail Sales", "미국 소매판매"), ("ISM", "미국 ISM 지수"),
           ("Unemployment Claims", "미국 신규 실업수당 청구"), ("JOLTS", "미국 구인건수(JOLTS)"), ("ADP", "미국 ADP 민간고용"), ("Powell", "파월 발언"), ("Consumer Confidence", "미국 소비자신뢰지수")]
     n = 0
@@ -277,7 +275,6 @@ def macro_week(events_out):
 
 SOURCES = [
  ("investing", "인베스팅닷컴", lambda: rss("https://kr.investing.com/rss/news_301.rss", "인베스팅닷컴", "ko")),
- ("tokenpost", "토큰포스트", lambda: rss("https://www.tokenpost.kr/rss", "토큰포스트", "ko")),
  ("blockmedia", "블록미디어", lambda: rss("https://www.blockmedia.co.kr/feed", "블록미디어", "ko")),
  ("gcoin", "구글뉴스 (코인별)", google_coins),
  ("gevent", "구글뉴스 (상장·상폐·ETF)", google_events),
@@ -286,7 +283,6 @@ SOURCES = [
  ("decrypt", "Decrypt", lambda: rss("https://decrypt.co/feed", "Decrypt", "en")),
  ("bithumb", "빗썸 공지", bithumb),
  ("okx", "OKX 공지", okx),
- ("bybit", "Bybit 공지", bybit),
  ("bitget", "Bitget 공지", bitget),
 ]
 
@@ -312,6 +308,8 @@ def build(curated, prev, fetched, macro, sources, now):
             return  # 직접 확인해 넣은 일정이 이미 있음
         if any(c["d"] == e["d"] and c["cat"] == e["cat"] and set(c["coins"]) & set(e["coins"]) for c in curated):
             return
+        if e.get("est") and any(o["d"] == e["d"] and o["cat"] == e["cat"] and set(o["coins"]) & set(e["coins"]) for o in events.values()):
+            return  # 같은 일을 다룬 다른 기사
         events.setdefault(ekey(e), e)
     for e in (prev.get("events") or []):
         if e.get("auto"):
@@ -321,18 +319,15 @@ def build(curated, prev, fetched, macro, sources, now):
     for x in fetched:
         if x["cat"] not in SCHEDULABLE or not x["coins"] or (PRICEY.search(x["title"]) and not x.get("x")):
             continue
-        text = x["title"] + " " + x.get("_d", "")[:300]
-        d = future_date(text, x["t"])
+        d = future_date(x["title"], x["t"])
         base = {"title": x["title"], "coins": x["coins"], "cat": x["cat"], "imp": x["imp"], "src": x["src"], "url": x["url"], "auto": 1}
         if d:
             add({"d": d, "tm": hhmm(x["title"]) if x["lang"] == "ko" else None, **base, "est": 1})
         elif x.get("x"):  # 날짜가 제목에 없는 거래소 공지는 공지가 올라온 날에 표시
             k = dt.datetime.fromtimestamp(x["t"] / 1000, KST)
-            add({"d": k.date().isoformat(), "tm": k.strftime("%H:%M"), **base, "ann": 1})
+            add({"d": k.date().isoformat(), "tm": ("예정" in x["title"] and hhmm(x["title"])) or k.strftime("%H:%M"), **base, "ann": 1})
     lo = dt.datetime.fromtimestamp(now / 1000 - KEEP_PAST_EVENT_DAYS * 86400, KST).date().isoformat()
     ev = sorted((e for e in events.values() if e["d"] >= lo), key=lambda e: (e["d"], e.get("tm") or "99", -e["imp"]))
-    for x in news:
-        x.pop("_d", None)
     return {"updated": now, "sources": sources, "news": news[:MAX_NEWS], "events": ev}
 
 
@@ -358,11 +353,11 @@ def main():
                 fetched += r
                 st.append({"id": sid, "name": name, "ok": True, "n": len(r)})
             except Exception as e:
-                st.append({"id": sid, "name": name, "ok": False, "n": 0, "err": f"{type(e).__name__} {str(e)[:80]}"})
+                st.append({"id": sid, "name": name, "ok": False, "n": 0, "err": f"{type(e).__name__} {str(e)[:200]}"})
         try:
             st.append({"id": "macro", "name": "경제지표 캘린더", "ok": True, "n": macro_week(macro)})
         except Exception as e:
-            st.append({"id": "macro", "name": "경제지표 캘린더", "ok": False, "n": 0, "err": f"{type(e).__name__} {str(e)[:80]}"})
+            st.append({"id": "macro", "name": "경제지표 캘린더", "ok": False, "n": 0, "err": f"{type(e).__name__} {str(e)[:200]}"})
     out = build(curated, prev, fetched, macro, st, int(time.time() * 1000))
     json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     log("notice", "수집원: " + " | ".join(f"{s['name']} {s['n'] if s['ok'] else 'X ' + s['err']}" for s in st))
