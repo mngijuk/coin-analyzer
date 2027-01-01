@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>코인 패턴 분석기</title>
+<meta name="claude:search" content="휴대폰용 코인 차트 패턴 분석기와 뉴스·캘린더. 코인명을 검색하면 패턴, 지지·저항, 오더블럭, FVG, 진입·손절·목표를 어두운 거래소 스타일 차트에 보여 주고 그 코인의 임박한 일정도 표시한다. 두 번째 페이지는 상장, 상장폐지, 현물 ETF, 락업 해제, 경제지표를 월간 달력과 뉴스 목록으로 보여 준다. Crypto chart pattern analyzer, economic and coin event calendar.">
 <style>
 :root{color-scheme:dark;--bg:#0b0e11;--ink:#eaecef;--mute:#848e9c;--line:#2b3139;--card:#161a1e;--g:#0ecb81;--r:#f6465d;--b:#5b8def;--gold:#f0b90b}
 *{box-sizing:border-box;min-width:0}
@@ -1739,7 +1740,7 @@ function nCoin(c){NW.coin=c;NW.n=30;NW.en=20;const have=[...$("ncoins").children
 // 페이지 전환
 let PAGE="chart",CHY=0;
 function goPage(p,keep){if(p!==PAGE&&PAGE==="chart")CHY=scrollY;const ch=p!==PAGE;PAGE=p;$("pgchart").hidden=p!=="chart";$("pgnews").hidden=p!=="news";for(const b of document.querySelectorAll("#nav button")){const on=b.dataset.p===p;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")}
-  if(!keep)try{history.replaceState(null,"",p==="news"?"#news":location.pathname+location.search)}catch{}
+  if(!keep)try{history.replaceState(null,"",p==="news"?"#news":"#chart")}catch{}
   if(p==="news"){try{localStorage.setItem("newsSeen",Date.now())}catch{};nBadge();nPaint();const w=nLoad();nPaint();w.then(nPaint)}
   if(ch)scrollTo(0,p==="chart"?CHY:0)}
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b)goPage(b.dataset.p)};
