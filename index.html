@@ -42,9 +42,20 @@ h3{margin:0 0 6px;font-size:18px}
 .evl{margin:2px 0 8px;padding-left:20px;font-size:14.5px}.lyr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.lyr button{min-height:36px;padding:0 10px;font-size:13.5px;font-weight:600;background:var(--card);color:var(--mute);border:1px solid var(--line);opacity:.55;display:inline-flex;align-items:center;gap:6px}.lyr button.on{opacity:1;color:var(--ink);border-color:var(--ink)}.lyr i{display:inline-block;width:14px;height:4px;border-radius:2px}.tip{white-space:pre-line;margin:6px 2px 0;min-height:2.6em;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.ce{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px}
 .scf{align-items:center}.scf span.small{margin:0 2px}.scf button[disabled]{opacity:1;cursor:default}
 details.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}details.fold>summary{padding:14px;font-weight:700;cursor:pointer;min-height:48px;list-style-position:inside}details.fold[open]>summary{border-bottom:1px solid var(--line)}details.fold .cand{margin:8px 10px}details.fold>.card{margin:10px;background:var(--bg)}
+.nct{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:5px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}.ncn{font-size:12px;font-weight:700;color:var(--ink);background:#2b3139;border-radius:5px;padding:0 6px;line-height:1.6}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}[hidden]{display:none!important}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:#161a1e;border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom)}#nav button{flex:1 1 0;max-width:372px;min-height:58px;padding:6px 4px;background:none;color:var(--mute);border-radius:0;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}#nav button.on{color:var(--gold)}#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nvb{position:absolute;top:5px;left:calc(50% + 7px);background:var(--r);color:#fff;font-size:11px;line-height:16px;min-width:16px;padding:0 4px;border-radius:8px}
+.hs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}.hs::-webkit-scrollbar{display:none}.hs button{flex:0 0 auto;min-height:40px;font-size:14px;display:flex;align-items:center;gap:6px}.hs button i{width:8px;height:8px;border-radius:50%}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px}.seg button{flex:1;min-height:40px;background:none;color:var(--mute);border-radius:8px}.seg button.on{background:#2b3139;color:var(--ink)}
+.nst{margin:0 2px}.nsec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 6px}.nsec h3{margin:0}.nsec button{min-height:36px;padding:0 12px;font-size:13px;flex:0 0 auto}.nsec button.on{border-color:var(--gold);color:var(--gold)}.nh{margin:14px 2px 6px}.nmore{width:100%;margin-top:8px}
+.cal{padding:10px 8px}.calh{display:flex;align-items:center;gap:6px;margin:0 2px 8px}.calh b{flex:1;text-align:center;font-size:17px}.calh button{min-height:40px;min-width:44px;padding:0 10px;background:#1e2329;color:var(--ink);font-size:14px}.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cdw{text-align:center;font-size:12px;color:var(--mute);padding-bottom:2px}.cdw.su{color:var(--r)}
+.cd{min-height:54px;padding:4px 0;background:#1e2329;color:var(--ink);border:1px solid transparent;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-weight:600;font-size:14px;line-height:1.2}.cd.past{color:var(--mute);background:#181c20}.cd.td span{background:var(--gold);color:#0b0e11;border-radius:6px;padding:0 6px}.cd.on{border-color:var(--gold)}.cd .dots{display:flex;gap:3px;height:6px}.cd .dots i{width:6px;height:6px;border-radius:50%}.cd small{font-size:10.5px;font-weight:500;color:var(--mute)}
+.ev,.nw{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}.ev{border-left:3px solid var(--c)}.ev.done{opacity:.6}.evh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px;color:var(--mute)}.evd{color:var(--ink);font-size:14px}.evdd{margin-left:auto;font-weight:700;color:var(--ink)}.evdd.hot{color:var(--gold)}.evt{font-weight:600;font-size:15.5px;line-height:1.45;margin:4px 0 2px;overflow-wrap:anywhere}
+.evbox .nsec{margin-top:0}.ev.mini{padding:6px 10px;margin-top:6px}.ev.mini .evt{font-size:14.5px;margin:2px 0 0}.evbox .ev,.evbox .nw{background:#1e2329}.evwarn{border:1px solid var(--gold);background:#1f1a0b;border-radius:8px;padding:8px 10px;font-size:14px}.evn{margin-top:10px}.evn summary{min-height:36px;font-size:14px;font-weight:600;cursor:pointer}.nlk{margin:8px 0 0}.nlk a{color:var(--ink);background:#1e2329;border-radius:8px;padding:9px 12px;font-size:14px;text-decoration:none}.nsrc{padding:10px 14px}.nst a{color:var(--gold)}
 </style>
 </head>
 <body>
+<main id="pgchart">
 <h1>코인 차트 패턴 분석기</h1>
 <div class="row"><input id="coin" type="text" placeholder="코인명 (BTC, 이더리움, SOL…)" autocapitalize="characters" autocomplete="off" enterkeyhint="go"><button id="go">분석</button></div>
 <div class="row chips" id="tfs"></div>
@@ -56,8 +67,19 @@ details.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;backgr
 </div>
 <div class="row" id="diagrow" style="display:none"><button class="sec" id="diag">접속 진단</button></div><pre id="diagout" class="small" style="white-space:pre-wrap;margin:4px 2px"></pre>
 <div id="msg"></div>
+<div id="evbox"></div>
 <div id="out"></div>
 <p class="small" id="foot">시세: Crypto.com 거래소(최근 50봉). 큰 추세는 한 단계 위 시간봉 이동평균(EMA200 환산)으로 판단합니다. 승률은 코인 12종 × 1시간·4시간·일봉(2018~2026) 백테스트 기반 추정치이며 수익을 보장하지 않습니다. 1회 손실은 자본의 1% 이내로: 수량 = 자본×0.01 ÷ |진입가−손절가|.</p>
+</main>
+<main id="pgnews" hidden>
+<h1>코인 뉴스·캘린더</h1>
+<div class="row"><input id="ncoin" type="text" placeholder="코인 검색 (페페, 도지, XRP…)" autocapitalize="characters" autocomplete="off" enterkeyhint="search"><button id="ngo">찾기</button></div>
+<div class="row chips hs" id="ncoins"></div>
+<div class="seg" id="ntabs"><button data-t="cal">캘린더</button><button data-t="news">뉴스</button></div>
+<div class="row chips hs" id="ncats"></div>
+<div id="nout"></div>
+</main>
+<nav id="nav" aria-label="페이지"><button data-p="chart" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v3M7 15v4M17 5v4M17 16v3"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="9" width="5" height="7" rx="1"/></svg>차트분석</button><button data-p="news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/></svg>뉴스·캘린더<b id="nvb" style="display:none"></b></button></nav>
 <script>
 // Chart pattern engine: faithful port of engine.py + analyze.py (live scan). No look-ahead.
 const CATALOG = {
@@ -1054,7 +1076,7 @@ const TFMS={"5m":3e5,"15m":9e5,"30m":1.8e6,"1h":3.6e6,"4h":1.44e7,"1d":8.64e7};
 const CDC={"5m":"5m","15m":"15m","30m":"30m","1h":"1h","4h":"4h","1d":"1D"};
 // EMA200 of the chart timeframe, approximated on the next timeframe up (only 50 candles per call)
 const HTF={"5m":["30m",33],"15m":["1h",50],"30m":["4h",25],"1h":["4h",50],"4h":["1D",33],"1d":["7D",29]};
-const KO={"비트코인":"BTC","비트":"BTC","이더리움":"ETH","이더":"ETH","솔라나":"SOL","솔":"SOL","리플":"XRP","도지":"DOGE","도지코인":"DOGE","에이다":"ADA","체인링크":"LINK","아발란체":"AVAX","라이트코인":"LTC","트론":"TRX","폴카닷":"DOT","비엔비":"BNB","수이":"SUI","페페":"PEPE","시바이누":"SHIB","니어":"NEAR","앱토스":"APT","아비트럼":"ARB","톤":"TON","스텔라":"XLM","월드코인":"WLD","크로노스":"CRO"};
+const KO={"비트코인":"BTC","비트":"BTC","이더리움":"ETH","이더":"ETH","솔라나":"SOL","솔":"SOL","리플":"XRP","도지":"DOGE","도지코인":"DOGE","에이다":"ADA","체인링크":"LINK","아발란체":"AVAX","라이트코인":"LTC","트론":"TRX","폴카닷":"DOT","비엔비":"BNB","수이":"SUI","페페":"PEPE","시바이누":"SHIB","니어":"NEAR","앱토스":"APT","아비트럼":"ARB","톤":"TON","스텔라":"XLM","월드코인":"WLD","크로노스":"CRO","페페코인":"PEPE","엑스알피":"XRP","리플코인":"XRP","시바":"SHIB","봉크":"BONK","비앤비":"BNB","비트코인캐시":"BCH","이더리움클래식":"ETC","헤데라":"HBAR","하이퍼리퀴드":"HYPE","비트텐서":"TAO","온도":"ONDO","온도파이낸스":"ONDO","에테나":"ENA","스타크넷":"STRK","레이어제로":"ZRO","트럼프":"TRUMP","플로키":"FLOKI","톤코인":"TON","유니스왑":"UNI","이니시아":"INIT"};
 const SERVER="Crypto.com",TOOL="get_candlestick";
 const STANDALONE=true;
 if(STANDALONE)document.addEventListener("DOMContentLoaded",()=>{const r=document.getElementById("diagrow");if(!r)return;r.style.display="";
@@ -1626,6 +1648,7 @@ async function run(){
   if(busy){again=true;return}busy=true;$("msg").textContent="";$("go").textContent="분석 중…";
   const coin=$("coin").value.trim()||"BTC";
   try{localStorage.setItem("coin",coin);localStorage.setItem("tf",tf)}catch{}
+  try{evFor(base(coin))}catch(e){}
   try{
     const list=tf==="all"?["1h","4h","1d"]:[tf];$("out").innerHTML="";CHARTS.length=0;LIVE.items.length=0;liveStart();const sum=[];
     for(const t of list){const{D,inst,trendEma,htfNote,frames,srcNote,live,bad,binOnly,dz}=await fetchAll(coin,t);
@@ -1651,6 +1674,93 @@ $("auto").onchange=schedule;
 $("views").innerHTML=[60,150,300].map(v=>`<button data-v="${v}" class="${v===VIEW?"on":""}">${v}봉</button>`).join("");
 $("views").onclick=e=>{const b=e.target.closest("button");if(!b)return;VIEW=+b.dataset.v;try{localStorage.setItem("view",VIEW)}catch{};[...$("views").children].forEach(c=>c.classList.toggle("on",c===b));for(const c of CHARTS)c.set(VIEW)};
 try{const c=localStorage.getItem("coin"),t=localStorage.getItem("tf");if(c)$("coin").value=c;if(t&&(TFMS[t]||t==="all")){tf=t;[...$("tfs").children].forEach(b=>b.classList.toggle("on",b.dataset.tf===t))}}catch{}
+// ---- 뉴스·캘린더 페이지 ----
+// 데이터: GitHub Actions가 15분마다 만드는 news-data 브랜치의 latest.json (독립 사이트) / 함께 배포된 news/latest.json (예비·아티팩트)
+const NCAT={list:["상장","#0ecb81"],delist:["상폐·유의","#f6465d"],etf:["현물 ETF","#f0b90b"],partner:["협업·도입","#5b8def"],upgrade:["업그레이드","#b37feb"],unlock:["락업 해제","#ff8f3f"],macro:["경제지표","#9fb3cc"],reg:["규제·법안","#3dc2c9"],hack:["해킹·보안","#ff7aa8"],market:["시장","#8b95a3"]};
+const NLIVE="https://raw.githubusercontent.com/mngijuk/coin-analyzer/news-data/latest.json",NLOCAL="news/latest.json",NEVERY=3e5;
+const NW={data:null,err:"",live:false,at:0,p:null,coin:"",cat:"",tab:"cal",ym:"",day:"",major:false,n:30,en:20,chart:""};
+const DOW=["일","월","화","수","목","금","토"];
+const kst=t=>new Date(t+9*3600e3),kday=t=>kst(t).toISOString().slice(0,10),today=()=>kday(Date.now());
+const dnum=d=>Date.parse(d+"T00:00:00Z")/864e5,dd=d=>dnum(d)-dnum(today());
+const dlab=d=>{const u=new Date(d+"T00:00:00Z");return`${u.getUTCMonth()+1}월 ${u.getUTCDate()}일 (${DOW[u.getUTCDay()]})`};
+const dtag=e=>{const a=dd(e.d),b=dd(e.end||e.d);return a>0?"D-"+a:b>=0?(a===0?"오늘":"진행 중"):Math.abs(a)+"일 전"};
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?"방금":m<60?m+"분 전":m<1440?Math.floor(m/60)+"시간 전":m<10080?Math.floor(m/1440)+"일 전":dlab(kday(t))};
+const nurl=u=>/^https?:\/\//.test(String(u))?esc(u):"#",ncat=c=>NCAT[c]||NCAT.market;
+const ctag=c=>`<span class="nct" style="--c:${ncat(c)[1]}">${ncat(c)[0]}</span>`;
+const coinIn=(x,c)=>(x.coins||[]).includes(c),forAll=e=>!(e.coins||[]).length;
+const evDone=e=>{const end=dd(e.end||e.d);if(end!==0||e.end)return end<0;return!!e.tm&&Date.parse(`${e.d}T${e.tm}:00+09:00`)<Date.now()};
+async function nFetch(u){const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal,cache:"no-cache"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(!j||!Array.isArray(j.events)||!Array.isArray(j.news))throw new Error("형식 오류");return j}finally{clearTimeout(tm)}}
+function nLoad(force){if(NW.p)return NW.p;if(NW.data&&!force&&Date.now()-NW.at<NEVERY)return Promise.resolve(NW.data);
+  NW.p=(async()=>{let err="";
+    if(STANDALONE)try{NW.data=await nFetch(NLIVE+"?t="+Math.floor(Date.now()/6e4));NW.live=true;NW.err="";return NW.data}catch(e){err=e&&e.message||String(e)}
+    if(!NW.data)try{NW.data=await nFetch(NLOCAL);NW.live=false}catch(e){err=(err?err+" / ":"")+(e&&e.message||e)}
+    NW.err=err;return NW.data})().finally(()=>{NW.at=Date.now();NW.p=null;nBadge()});return NW.p}
+function nBadge(){const b=$("nvb");if(!b)return;let seen=0;try{seen=+localStorage.getItem("newsSeen")||0}catch{}
+  if(!seen&&NW.data){seen=Date.now();try{localStorage.setItem("newsSeen",seen)}catch{}}
+  const n=NW.data&&PAGE!=="news"?NW.data.news.filter(x=>x.imp>=3&&x.t>seen).length:0;b.textContent=n>99?"99+":n;b.style.display=n?"":"none"}
+const evRow=(e,o)=>{o=o||{};const done=evDone(e);return`<a class="ev${done?" done":""}${o.mini?" mini":""}" style="--c:${ncat(e.cat)[1]}" href="${nurl(e.url)}" target="_blank" rel="noopener noreferrer"><div class="evh">${o.date?`<b class="evd">${dlab(e.d)}</b>`:""}<span>${e.ann?"공지 "+esc(e.tm||""):e.tm?esc(e.tm):"시각 미정"}</span>${ctag(e.cat)}${(e.coins||[]).slice(0,5).map(c=>`<span class="ncn">${esc(c)}</span>`).join("")}<span class="evdd${!done&&dd(e.d)<=3?" hot":""}">${done?"지남":dtag(e)}</span></div><div class="evt">${esc(e.title)}${o.mini&&e.est?' <span class="small">(변동 가능)</span>':""}</div>${o.mini?"":`<div class="small">${e.note?esc(e.note)+" · ":""}${e.est?(e.auto?"기사 제목에서 자동으로 읽은 날짜 · ":"변동 가능 · "):""}${esc(e.src)} ↗</div>`}</a>`};
+const nwRow=x=>`<a class="nw" href="${nurl(x.url)}" target="_blank" rel="noopener noreferrer"><div class="evh"><span>${ago(x.t)}</span>${ctag(x.cat)}${(x.coins||[]).slice(0,4).map(c=>`<span class="ncn">${esc(c)}</span>`).join("")}</div><div class="evt">${esc(x.title)}</div><div class="small">${esc(x.src)}${x.lang==="en"?" · 영문":""} ↗</div></a>`;
+function nEvents(){return NW.data.events.filter(e=>(!NW.cat||e.cat===NW.cat)&&(!NW.coin||coinIn(e,NW.coin)||forAll(e)))}
+function nNews(){return NW.data.news.filter(x=>(!NW.cat||x.cat===NW.cat)&&(!NW.coin||coinIn(x,NW.coin))&&(!NW.major||x.imp>=2))}
+function calGrid(ev){const[y,m]=NW.ym.split("-").map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),days=new Date(Date.UTC(y,m,0)).getUTCDate(),by={};
+  for(const e of ev){let a=dnum(e.d),b=Math.min(dnum(e.end||e.d),a+31);for(let k=a;k<=b;k++){const d=new Date(k*864e5).toISOString().slice(0,10);(by[d]=by[d]||[]).push(e)}}
+  let h=DOW.map((d,i)=>`<div class="cdw${i===0?" su":""}">${d}</div>`).join("")+"<div></div>".repeat(first);const td=today();
+  for(let i=1;i<=days;i++){const d=`${NW.ym}-${String(i).padStart(2,"0")}`,L=by[d]||[],cs=[...new Set(L.map(e=>e.cat))].slice(0,4);
+    h+=`<button class="cd${d===td?" td":""}${d===NW.day?" on":""}${d<td?" past":""}" data-d="${d}" aria-label="${dlab(d)} 일정 ${L.length}건"><span>${i}</span><i class="dots">${cs.map(c=>`<i style="background:${ncat(c)[1]}"></i>`).join("")}</i><small>${L.length?L.length+"건":""}</small></button>`}
+  return`<div class="calh"><button data-mv="-1" aria-label="이전 달">◀</button><b>${y}년 ${m}월</b><button data-mv="1" aria-label="다음 달">▶</button><button data-mv="0">오늘</button></div><div class="calg">${h}</div>`}
+function nPaint(){if(PAGE!=="news")return;const o=$("nout");
+  for(const b of $("ncoins").children)b.classList.toggle("on",b.dataset.c===NW.coin);for(const b of $("ncats").children)b.classList.toggle("on",b.dataset.k===NW.cat);for(const b of $("ntabs").children)b.classList.toggle("on",b.dataset.t===NW.tab);
+  if(!NW.data){o.innerHTML=`<div class="card">${NW.p?"불러오는 중…":`뉴스를 불러오지 못했습니다. <span class="small">${esc(NW.err)}</span>`}</div>`;return}
+  const D=NW.data,ev=nEvents(),nm=NW.coin?esc(NW.coin)+" ":"";let h="";
+  const late=(Date.now()-D.updated)/6e4;
+  h+=`<div class="small nst">${NW.live?`마지막 수집 ${ago(D.updated)}`:STANDALONE?`자동 수집 데이터에 연결하지 못해 저장본을 보여줍니다 (${ago(D.updated)} 기준)`:`저장본입니다 (${ago(D.updated)} 기준). 자동으로 갱신되는 화면은 <a href="https://mngijuk.github.io/coin-analyzer/#news" target="_blank" rel="noopener noreferrer">사이트</a>에 있습니다.`}${NW.live&&late>120?` · <b class="s">수집이 늦어지고 있습니다</b>`:""}</div>`;
+  if(NW.tab==="cal"){
+    h+=`<div class="card cal">${calGrid(ev)}</div>`;
+    if(NW.day){const L=ev.filter(e=>e.d<=NW.day&&(e.end||e.d)>=NW.day),N=nNews().filter(x=>kday(x.t)===NW.day&&x.imp>=2).slice(0,8);
+      h+=`<div class="nsec"><h3>${dlab(NW.day)} ${nm}일정</h3><button class="sec" data-clr="1">다가오는 일정 보기</button></div>`+(L.length?L.map(e=>evRow(e)).join(""):`<div class="card small">이날 등록된 일정이 없습니다.</div>`)+(N.length?`<h3 class="nh">이날 주요 소식</h3>`+N.map(nwRow).join(""):"")}
+    else{const L=ev.filter(e=>!evDone(e));
+      h+=`<div class="nsec"><h3>다가오는 일정 ${NW.coin?`· ${nm}${L.filter(e=>coinIn(e,NW.coin)).length}건 + 시장 전체 ${L.filter(forAll).length}건`:L.length+"건"}</h3></div>`+(L.length?L.slice(0,NW.en).map(e=>evRow(e,{date:1})).join(""):`<div class="card small">조건에 맞는 예정된 일정이 없습니다.</div>`)+(L.length>NW.en?`<button class="sec nmore" data-more="en">일정 더 보기</button>`:"")}
+    if(NW.coin)h+=`<p class="small">${nm}일정과 함께 시장 전체에 영향을 주는 경제지표·규제 일정도 표시합니다.</p>`}
+  else{const L=nNews();
+    h+=`<div class="nsec"><h3>${nm}소식 ${L.length}건</h3><button class="sec${NW.major?" on":""}" data-maj="1">주요 소식만</button></div>`+(L.length?L.slice(0,NW.n).map(nwRow).join(""):`<div class="card small">${D.news.length?"최근 14일 안에 조건에 맞는 소식이 없습니다.":"아직 수집된 뉴스가 없습니다."}</div>`)+(L.length>NW.n?`<button class="sec nmore" data-more="n">소식 더 보기</button>`:"")}
+  if(NW.coin){const q=encodeURIComponent(NW.coin);h+=`<div class="card"><b>${nm}커뮤니티 바로가기</b><div class="row nlk"><a href="https://x.com/search?q=%24${q}&f=live" target="_blank" rel="noopener noreferrer">X(트위터) 실시간 ↗</a><a href="https://kr.investing.com/search/?q=${q}&tab=news" target="_blank" rel="noopener noreferrer">인베스팅닷컴 ↗</a><a href="https://news.google.com/search?q=${q}%20%EC%BD%94%EC%9D%B8&hl=ko&gl=KR&ceid=KR:ko" target="_blank" rel="noopener noreferrer">구글뉴스 ↗</a></div></div>`}
+  if(D.sources&&D.sources.length)h+=`<details class="fold"${NSRC?" open":""}><summary>수집 상태 (${D.sources.filter(s=>s.ok).length}/${D.sources.length}곳 정상)</summary><div class="nsrc small">${D.sources.map(s=>`<div><span class="${s.ok?"l":"s"}">${s.ok?"정상":"실패"}</span> ${esc(s.name)}${s.ok?` · ${s.n}건`:""}</div>`).join("")}</div></details>`;
+  h+=`<p class="small">시각은 모두 한국시간입니다. 분류와 코인 표시는 제목을 보고 자동으로 붙여 틀릴 수 있으니, 매매 전에는 원문과 거래소 공지를 확인하세요.</p>`;
+  o.innerHTML=h}
+let NSRC=false;
+// 차트분석: 검색한 코인의 임박한 일정
+function evBox(){const b=$("evbox");if(!b)return;const c=NW.chart;if(!c||!NW.data){b.innerHTML="";return}
+  const up=NW.data.events.filter(e=>!evDone(e)),mine=up.filter(e=>coinIn(e,c)).slice(0,4),mk=up.filter(e=>forAll(e)&&e.imp>=3&&dd(e.d)<=14).slice(0,mine.length?2:3);
+  const nw=NW.data.news.filter(x=>coinIn(x,c)&&x.imp>=2&&Date.now()-x.t<3*864e5).slice(0,3),soon=[...mine,...mk].find(e=>e.imp>=3&&dd(e.d)<=1);
+  b.innerHTML=`<div class="card evbox"><div class="nsec"><h3>${esc(c)} 임박한 일정</h3><button class="sec" id="evall">전체 보기</button></div>${soon?`<div class="evwarn">${dd(soon.d)<=0?"오늘":"내일"} 큰 일정이 있습니다. 발표 전후로 급변동할 수 있으니 손절과 비중을 확인하세요.</div>`:""}${mine.length?mine.map(e=>evRow(e,{date:1,mini:1})).join(""):`<div class="small">등록된 ${esc(c)} 전용 일정이 없습니다.</div>`}${mk.length?`<div class="small" style="margin:8px 2px 0">시장 전체 일정</div>`+mk.map(e=>evRow(e,{date:1,mini:1})).join(""):""}${nw.length?`<details class="evn"><summary>최근 ${esc(c)} 주요 소식 ${nw.length}건</summary>${nw.map(nwRow).join("")}</details>`:""}</div>`;
+  $("evall").onclick=()=>{nCoin(c);NW.tab="cal";NW.day="";goPage("news")}}
+function evFor(c){if(NW.chart!==c)$("evbox").innerHTML="";NW.chart=c;nLoad().then(evBox)}
+function nCoin(c){NW.coin=c;NW.n=30;NW.en=20;const have=[...$("ncoins").children].some(b=>b.dataset.c===c);if(c&&!have)$("ncoins").children[0].insertAdjacentHTML("afterend",`<button data-c="${esc(c)}">${esc(c)}</button>`)}
+// 페이지 전환
+let PAGE="chart",CHY=0;
+function goPage(p,keep){if(p!==PAGE&&PAGE==="chart")CHY=scrollY;const ch=p!==PAGE;PAGE=p;$("pgchart").hidden=p!=="chart";$("pgnews").hidden=p!=="news";for(const b of document.querySelectorAll("#nav button")){const on=b.dataset.p===p;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")}
+  if(!keep)try{history.replaceState(null,"",p==="news"?"#news":location.pathname+location.search)}catch{}
+  if(p==="news"){try{localStorage.setItem("newsSeen",Date.now())}catch{};nBadge();nPaint();const w=nLoad();nPaint();w.then(nPaint)}
+  if(ch)scrollTo(0,p==="chart"?CHY:0)}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)goPage(b.dataset.p)};
+$("ncoins").innerHTML=["","BTC","ETH","XRP","SOL","DOGE","PEPE","SHIB","ADA","SUI","LINK"].map(c=>`<button data-c="${c}">${c||"전체 코인"}</button>`).join("");
+$("ncats").innerHTML=[["","전체 종류"],...Object.entries(NCAT).filter(([k])=>k!=="market").map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button data-k="${k}">${k?`<i style="background:${NCAT[k][1]}"></i>`:""}${n}</button>`).join("");
+$("ncoins").onclick=e=>{const b=e.target.closest("button");if(!b)return;nCoin(b.dataset.c);nPaint()};
+$("ncats").onclick=e=>{const b=e.target.closest("button");if(!b)return;NW.cat=b.dataset.k;NW.n=30;NW.en=20;nPaint()};
+$("ntabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;NW.tab=b.dataset.t;nPaint()};
+const nFind=()=>{const v=$("ncoin").value.trim();nCoin(v?base(v):"");$("ncoin").value="";$("ncoin").blur();nPaint()};
+$("ngo").onclick=nFind;$("ncoin").addEventListener("keydown",e=>{if(e.key==="Enter")nFind()});
+NW.ym=today().slice(0,7);
+$("nout").addEventListener("toggle",e=>{if(e.target.matches("details.fold"))NSRC=e.target.open},true);
+$("nout").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset;
+  if(s.d)NW.day=NW.day===s.d?"":s.d;else if(s.clr)NW.day="";else if(s.maj){NW.major=!NW.major;NW.n=30}else if(s.more)NW[s.more]+=30;
+  else if(s.mv==="0"){NW.ym=today().slice(0,7);NW.day=today()}else if(s.mv){const[y,m]=NW.ym.split("-").map(Number),t=new Date(Date.UTC(y,m-1+ +s.mv,1));NW.ym=t.toISOString().slice(0,7);NW.day=""}
+  nPaint()};
+setInterval(()=>{if(document.visibilityState==="visible")nLoad(true).then(()=>{nPaint();evBox()})},NEVERY);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")nLoad().then(()=>{nPaint();evBox()})});
+addEventListener("hashchange",()=>goPage(location.hash==="#news"?"news":"chart",true));
+if(location.hash==="#news")goPage("news",true);else nLoad();
+
 window.__app={run};
 }
 </script>

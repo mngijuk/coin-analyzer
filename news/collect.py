@@ -221,19 +221,6 @@ def google_events():
     return out
 
 
-def okx():
-    base, out = "https://www.okx.com/api/v5/support/", []
-    types = [t["annType"] for t in json.loads(get(base + "announcement-types")).get("data", [])]
-    want = [t for t in types if re.search(r"listing", t)]
-    if not want:
-        raise ValueError("공지 종류 " + ",".join(types)[:200])
-    for typ in want[:3]:
-        for g in json.loads(get(f"{base}announcements?annType={typ}")).get("data", []):
-            for a in g.get("details", []):
-                out.append(item(int(a["pTime"]), a["title"], a["url"], "OKX 공지", "en", True))
-    return [x for x in out if x]
-
-
 def bitget():
     out = []
     for typ in ("coin_listings", "symbol_delisting"):
@@ -244,9 +231,11 @@ def bitget():
         if rows is None or (rows and not isinstance(rows[0], dict)):
             raise ValueError("응답 형식 " + json.dumps(j)[:200])
         for a in rows:
-            if "cTime" not in a:
-                raise ValueError("응답 항목 " + json.dumps(a)[:180])
-            out.append(item(int(a["cTime"]), a["annTitle"], a["annUrl"], "Bitget 공지", "en", True))
+            when = next((v for k, v in a.items() if k.lower() in ("ctime", "creationtime", "createtime", "createdtime", "createdat")), None)
+            if not when:
+                raise ValueError("시각 항목 없음 " + ",".join(a))
+            if not re.search(r"copy trad|margin|trading bot|convert", a["annTitle"], re.I):
+                out.append(item(int(when), a["annTitle"], a["annUrl"], "Bitget 공지", "en", True))
     return [x for x in out if x]
 
 
@@ -286,7 +275,6 @@ SOURCES = [
  ("cointelegraph", "Cointelegraph", lambda: rss("https://cointelegraph.com/rss", "Cointelegraph", "en")),
  ("decrypt", "Decrypt", lambda: rss("https://decrypt.co/feed", "Decrypt", "en")),
  ("bithumb", "빗썸 공지", bithumb),
- ("okx", "OKX 공지", okx),
  ("bitget", "Bitget 공지", bitget),
 ]
 
