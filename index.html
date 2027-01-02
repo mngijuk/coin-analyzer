@@ -35,6 +35,7 @@ canvas{touch-action:pan-y;user-select:none;-webkit-user-select:none;width:100%;h
 .chartbox.full{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;border:0;overflow:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.chartbox.full canvas{height:calc(100dvh - 230px);min-height:300px;touch-action:none}.chartbox.full .lyr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chartbox.full .chartbar{margin:0 0 6px}.chartbox.full .tip{min-height:0}
 .chartbar button{background:#1e2329!important;border-color:transparent!important;color:#eaecef!important}.chips button.on{background:var(--gold)!important;color:#0b0e11!important;border-color:var(--gold)!important}
 #msg{color:var(--r);white-space:pre-wrap;font-size:14px}
+.chartbox #cset .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:2px 0 8px}.chartbox #cset .row::-webkit-scrollbar{display:none}.chartbox #cset button{flex:0 0 auto;min-height:38px;padding:0 12px;font-size:14px}.chartbox #cset .small{flex:0 0 auto}.chartbox #tfs button{flex:1 0 auto;padding:0 8px}.chartbox.full #cset{display:none}
 h3{margin:0 0 6px;font-size:18px}
 .big{font-size:24px;font-weight:700}
 .brief{border-width:2px}.brief .v{font-size:26px;font-weight:800;margin:4px 0 2px}.brief .vl{margin:4px 0 10px;font-size:15px}
@@ -74,16 +75,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}[hidden]{display:no
 <h1>코인 차트 패턴 분석기</h1>
 <div class="row"><input id="coin" type="text" placeholder="코인명 (BTC, 이더리움, SOL…)" autocapitalize="characters" autocomplete="off" enterkeyhint="go"><button id="go">분석</button></div>
 <div class="row chips hs" id="favbar" hidden></div>
-<div class="row chips" id="tfs"></div>
 <div class="row chips" id="mkts" style="display:none"><button data-m="perp">선물(무기한)</button><button data-m="spot">현물</button></div>
 <div class="row">
 <label><input type="checkbox" id="auto"> 봉 마감마다 자동</label>
 </div>
-<div class="row chips"><span class="small" style="align-self:center">차트에 보일 봉</span><span id="views" class="chips" style="display:contents"></span>
-</div>
 <div class="row" id="diagrow" style="display:none"><button class="sec" id="diag">접속 진단</button></div><pre id="diagout" class="small" style="white-space:pre-wrap;margin:4px 2px"></pre>
 <div id="msg"></div>
 <div id="evbox"></div>
+<div id="csethome"><div id="cset"><div class="row chips" id="tfs"></div><div class="row chips"><span class="small" style="align-self:center">차트에 보일 봉</span><span id="views" class="chips" style="display:contents"></span></div></div></div>
 <div id="out"></div>
 <p class="small" id="foot">시세: Crypto.com 거래소(최근 50봉). 큰 추세는 한 단계 위 시간봉 이동평균(EMA200 환산)으로 판단합니다. 승률은 코인 12종 × 1시간·4시간·일봉(2018~2026) 백테스트 기반 추정치이며 수익을 보장하지 않습니다. 1회 손실은 자본의 1% 이내로: 수량 = 자본×0.01 ÷ |진입가−손절가|.</p>
 </main>
@@ -1689,7 +1688,7 @@ async function run(){
   try{localStorage.setItem("coin",coin);localStorage.setItem("tf",tf)}catch{}
   try{evFor(base(coin))}catch(e){}
   try{
-    const list=tf==="all"?["1h","4h","1d"]:[tf];$("out").innerHTML="";CHARTS.length=0;LIVE.items.length=0;liveStart();const sum=[];
+    const list=tf==="all"?["1h","4h","1d"]:[tf];csetHome();$("out").innerHTML="";CHARTS.length=0;LIVE.items.length=0;liveStart();const sum=[];
     for(const t of list){const{D,inst,trendEma,htfNote,frames,srcNote,live,bad,binOnly,dz}=await fetchAll(coin,t);
       const x=analyze(D,(binOnly?inst.split("_")[0]+"/USDT":inst.replace("_","/"))+" "+t,t,trendEma);x._D=D;x.frames=frames;x.htfNote=htfNote;x.live=live;x.inst=inst;x.bad=bad||null;x.binOnly=!!binOnly;x.dzN=dz?dz.N:0;x.dzK=dz?dz.k:0;try{x.obs=obAnalyze(D,t,trendEma,x.setups)}catch(e){x.obs=[]}try{x.fvgs=fvgAnalyze(D,t,trendEma,x.obs)}catch(e){x.fvgs=[]}try{cfAnalyze(D,t,x.fvgs,trendEma)}catch(e){}try{x.tls=tlAnalyze(D,t)}catch(e){x.tls=[]}try{x.chs=chAnalyze(D,t)}catch(e){x.chs=[]}try{x.fks=fkAnalyze(D,t,trendEma);x.pools=fkPools(D)}catch(e){x.fks=[];x.pools=null}
       try{const A=atr(D.h,D.l,D.c)[D.c.length-1],ex=[];for(const s of x.setups){const v=s.state==="waiting"?s.trigger:s.entry;if(Number.isFinite(v))ex.push({lo:v-0.1*A,hi:v+0.1*A,kind:"PT",label:`${t} ${s.name} ${s.state==="waiting"?"돌파선":"진입선"}`,tf:t,w:1*(ZTFW[t]||1)})}x.zm=buildZoneMap(frames,t,ex);x.zm.tfsUsed=Object.keys(frames)}catch(e){x.zm=null}
@@ -1703,8 +1702,10 @@ async function run(){
       for(const s of x.setups)sum.push(`${t} · ${s.name} · ${s.direction==="long"?"매수":"매도"} · ${s.state==="waiting"?"돌파 대기":"돌파 확인"} · ${s.verdict}`)}
     if(list.length>1)$("out").insertAdjacentHTML("afterbegin",`<div class="card"><h3>종합</h3><p style="margin:0;white-space:pre-wrap">${esc(sum.length?sum.join("\n"):"세 시간봉 모두 패턴 없음 → 관망")}</p><p class="small">상위 시간봉(일봉·4시간)과 방향이 같은 하위 시간봉 신호를 우선하세요.</p></div>`);
   }catch(e){$("msg").textContent=e.message||String(e)}
-  finally{busy=false;$("go").textContent="분석";if(again){again=false;run()}}
+  finally{csetPlace();busy=false;$("go").textContent="분석";if(again){again=false;run()}}
 }
+function csetHome(){const c=$("cset"),h=$("csethome");if(c&&h&&c.parentNode!==h)h.appendChild(c)}
+function csetPlace(){const c=$("cset"),b=$("out").querySelector(".chartbox");if(!c)return;if(b){if(b.firstChild!==c)b.insertBefore(c,b.firstChild)}else csetHome()}
 function schedule(){clearTimeout(timer);if(!$("auto").checked)return;const step=TFMS[tf==="all"?"1h":tf],wait=(Math.floor(Date.now()/step)+1)*step+8000-Date.now();timer=setTimeout(async()=>{await run();schedule()},wait)}
 $("tfs").innerHTML=[...Object.keys(TFMS),"all"].map(k=>`<button data-tf="${k}" class="${k===tf?"on":""}">${k==="all"?"전체":k}</button>`).join("");
 $("tfs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tf=b.dataset.tf;[...$("tfs").children].forEach(c=>c.classList.toggle("on",c===b));run();schedule()};
